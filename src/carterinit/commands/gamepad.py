@@ -3,15 +3,10 @@
 From the SOP: GUI or bluetoothctl; on a DualSense hold Create+PS until the
 light bar blinks blue, run this near the robot.
 """
+import re
 import shutil
 import subprocess
 import time
-
-from carterinit import util
-
-SCAN_PROMPTS = [
-    "scan on", "pair %s", "trust %s", "connect %s", "exit",
-]
 
 
 def build_parser(sub):
@@ -29,15 +24,15 @@ def _btctl(script):
 
 
 def find_device(timeout, pattern):
-    import re
-    _btctl(["power on", "agent on", "default-agent", "scan on"])
+    """Stream `bluetoothctl scan on` until a matching device shows up."""
     deadline = time.monotonic() + timeout
     found = {}
-    rx_addr = None
     try:
-        proc = subprocess.Popen(["bluetoothctl"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT, text=True)
-        proc.stdin.write("scan on\n")
+        proc = subprocess.Popen(
+            ["bluetoothctl"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, text=True,
+        )
+        proc.stdin.write("power on\nscan on\n")
         proc.stdin.flush()
         while time.monotonic() < deadline:
             line = proc.stdout.readline()
@@ -49,14 +44,16 @@ def find_device(timeout, pattern):
                 break
         proc.stdin.write("scan off\nexit\n")
         proc.stdin.flush()
-        proc.wait(timeout=10)
+        try:
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
     except (OSError, subprocess.SubprocessError):
         pass
     return found
 
 
 def main(args):
-    import re
     if not shutil.which("bluetoothctl"):
         raise SystemExit("bluetoothctl not found (install bluez or use the desktop Bluetooth GUI)")
     print("Put the controller in pairing mode (DualSense: hold Create+PS until blue blinking).")

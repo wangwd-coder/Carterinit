@@ -4,7 +4,6 @@ Ported from the SOP fix for a 3D lidar added after nova-orin-init:
 find the NIC name, run hesai/setup.sh, then
 ``sudo ip route replace 192.168.1.2/32 dev eth0`` (and .3).
 """
-import argparse
 from pathlib import Path
 
 from carterinit import util

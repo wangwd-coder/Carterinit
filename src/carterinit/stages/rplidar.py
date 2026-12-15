@@ -124,7 +124,7 @@ def assign(cfg, logger):
     logger.log(f"Rear lidar set to {DEST_BACK}")
 
     if not cfg.assume_yes:
-        util.prompt(f"Plug the FRONT lidar cable back in, then press Enter to initialise the FRONT lidar... ")
+        util.prompt("Plug the FRONT lidar cable back in, then press Enter to initialise the FRONT lidar... ")
     else:
         logger.log("ASSUME_YES: plug the FRONT lidar cable back in now (45 s)")
     if not util.wait_for_ping(FACTORY_IP, iface=eth, timeout_sec=45, logger=logger):

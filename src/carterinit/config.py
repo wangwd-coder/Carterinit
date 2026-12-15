@@ -5,12 +5,14 @@ the original bash scripts, so existing field workflows keep working:
 
   RUN_STAGE_PROJECT / RUN_INSTALL_TOOLS / RUN_INSTALL_ROS2 / RUN_TEST_AFTER_INSTALL
   ENABLE_LIDAR / ENABLE_HESAI_3D
-  ENABLE_LED_FIRMWARE / ENABLE_CHASSIS_FIRMWARE / ENABLE_NOVA_CARTER_INIT
+  ENABLE_LED_FIRMWARE / ENABLE_CHASSIS_FIRMWARE
   DESKTOP_DIR / STAGING_DIR / LOG_FILE / ROS2_VERSION / UBUNTU_CODENAME
 
-Ported from the field autotest kit (autotest_withproxy):
+Field kit stages (all opt-in):
   NOVA_DEVICE / NOVA_CDN / NOVA_IMAGE_TAG / RETRIES / ASSUME_YES
   ENABLE_SSD_FORMAT / ENABLE_RPLIDAR_IP / ENABLE_NOVA_INIT / ENABLE_DOCKER
+
+Legacy (JetPack 5) package: ENABLE_NOVA_CARTER_INIT
 """
 import os
 import subprocess
@@ -112,7 +114,7 @@ class Config:
 
     def nova_repo_base(self):
         """Base URL of the nova-init apt repository for the selected CDN."""
-        return CDNS.get(self.nova_cdn, CDNS["cn"])
+        return CDNS.get(self.nova_cdn, CDNS["com"])
 
     def nova_image(self):
         """Bring-up docker image for the selected device."""

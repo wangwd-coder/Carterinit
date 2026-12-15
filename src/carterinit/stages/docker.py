@@ -12,7 +12,6 @@ Ported from ``auto_test.sh`` / ``pfc_docker.sh``:
 Requires nova-orin-init (or at least a mounted ``/mnt/nova_ssd``) first.
 """
 import os
-import subprocess
 from pathlib import Path
 
 from carterinit import util
@@ -78,7 +77,8 @@ def pull_image(cfg, logger):
         attempts=cfg.retries, logger=logger, label=f"docker pull {image}", delay=5,
     )
     logger.log("docker and bring-up image installed")
-    subprocess.run(["sudo", "docker", "images", "--format", "table {{.Repository}}\t{{.Tag}}\t{{.Size}}"])
+    util.run(["docker", "images", "--format", "table {{.Repository}}\t{{.Tag}}\t{{.Size}}"],
+             sudo=True, check=False)
 
 
 def run(cfg, logger):

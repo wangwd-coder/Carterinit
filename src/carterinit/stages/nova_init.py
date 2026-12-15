@@ -16,7 +16,6 @@ calibrate the gyro; answer "yes".  If a prompt is missed, run later:
 ``sudo /opt/nvidia/nova/rplidar/setup.sh`` /
 ``sudo /opt/nvidia/nova/segway/reconfigure.sh``.
 """
-import os
 import subprocess
 from pathlib import Path
 
@@ -84,12 +83,13 @@ def post_install(cfg, logger):
         util.run(["chown", "nvidia:nvidia", str(RECORDINGS)], sudo=True, check=False)
 
 
-def uninstall():
+def uninstall(logger=None):
     """Full removal used by the SOP before a clean reinstall (needs a reboot)."""
     util.run(["apt", "remove", "nova-orin-init", "-y"], sudo=True, check=False)
     util.run(["rm", "-rf", "/etc/nova/"], sudo=True, check=False)
     util.run(["apt", "autoremove", "nova-orin-init", "-y"], sudo=True, check=False)
-    print("nova-orin-init removed; reboot before installing again")
+    msg = "nova-orin-init removed; reboot before installing again"
+    logger.log(msg) if logger else print(msg)
 
 
 def run(cfg, logger):

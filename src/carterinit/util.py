@@ -5,7 +5,6 @@ import shutil
 import socket
 import subprocess
 import time
-import sys
 from pathlib import Path
 from typing import Callable
 

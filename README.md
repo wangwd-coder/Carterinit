@@ -1,73 +1,81 @@
 # Carterinit
 
-Nova Carter / Nova Developer Kit (Jetson Orin, Ubuntu 22.04) 出厂装机助手。
-一条命令完成：基础工具 → ROS2 → 固件 → 雷达驱动 → SSD 格式化 → 2D 雷达 IP → `nova-orin-init` → Docker + bring-up 镜像 → 自检。
+Factory setup helper for **NVIDIA Nova Carter / Nova Developer Kit** (Jetson Orin, Ubuntu 22.04).
+One command runs: base tools → ROS2 → firmware → lidar drivers → SSD format → 2D lidar IPs → `nova-orin-init` → Docker + bring-up image → self-test.
+
+> 中文说明：[README.zh-CN.md](README.zh-CN.md)
 
 ```bash
-# 在 Jetson 上（nvidia 用户，sudo 权限）
+# on the Jetson, as the nvidia user with sudo
 ENABLE_SSD_FORMAT=true ENABLE_RPLIDAR_IP=true ENABLE_NOVA_INIT=true ENABLE_DOCKER=true \
 RUN_TEST_AFTER_INSTALL=true ./new.sh
 sudo reboot
-./test.sh                      # nova_preflight_checker + 硬件检查
-python3 carterinit bringup     # 跑 teleop / sensors
-python3 carterinit cleanup --all-downloads   # 出厂清理 ~/Downloads
+./test.sh                                   # nova_preflight_checker + hardware checks
+python3 carterinit bringup                  # teleop / sensors
+python3 carterinit cleanup --all-downloads  # ship-clean ~/Downloads
 ```
 
-> 仓库面向海外网络：不换 apt 源、不走代理，nova-init 仓库默认 `NOVA_CDN=com`。
+The project targets the stock overseas network: no apt mirror swap, no proxy. The nova-init apt repo defaults to `NOVA_CDN=com`.
 
-## 命令
+## Commands
 
-| 命令 | 说明 |
+| Command | What it does |
 |---|---|
-| `./new.sh` / `setup` | 按阶段执行装机；`--list-stages`、`--dry-run`、`--stage NAME`、`--skip NAME` |
-| `./test.sh` / `test` | ROS2 topic、Nova tests、`nova_preflight_checker`（失败时给出对应修复提示）、摄像头、手柄、网络 |
-| `bringup` | 拉起 bring-up 镜像：carter → `teleop.launch.py enable_3d_lidar:=False`，devkit → `sensors.launch.py`；`--with-3d-lidar` |
-| `rplidar` | 给前/后 2D 雷达配 192.168.1.2 / 192.168.1.3（交互拔插网线）；`--show` 仅探测，`--yes` 用 45 s 等待代替回车 |
-| `lidar-route` | 把 192.168.1.2/.3 的 /32 路由指到网卡（默认板载 `nvethernet` 口）；`--hesai-setup` 先跑 3D 雷达 setup |
-| `gamepad` | 蓝牙配对手柄（DualSense：长按 Create+PS 到蓝灯闪） |
-| `cleanup` | 清理 `~/Downloads`（`--downloads` 只删套件，`--all-downloads` 全清） |
-| `import-ros-key` / `install-novainit` / `view-2d` / `view-3d` | 原有命令 |
+| `./new.sh` / `setup` | Stage-based setup flow; `--list-stages`, `--dry-run`, `--stage NAME`, `--skip NAME`, `--device`, `--retries N`, `-y` |
+| `./test.sh` / `test` | ROS2 topics, Nova tests, `nova_preflight_checker` (prints the matching fix for known failures), cameras, joysticks, network |
+| `bringup` | Run the bring-up image: carter → `teleop.launch.py enable_3d_lidar:=False`, devkit → `sensors.launch.py`; `--with-3d-lidar` |
+| `rplidar` | Assign 192.168.1.2 / 192.168.1.3 to the front/rear 2D lidars (interactive cable unplug/plug); `--show` probes only, `--yes` turns prompts into 45 s waits |
+| `lidar-route` | Point /32 routes for 192.168.1.2/.3 at a NIC (default: the on-board `nvethernet` port); `--hesai-setup` runs the 3D lidar setup first |
+| `gamepad` | Pair a controller over Bluetooth (DualSense: hold Create+PS until the light bar blinks) |
+| `cleanup` | Clean `~/Downloads` (`--downloads` removes only the kit, `--all-downloads` everything) |
+| `import-ros-key` / `install-novainit` / `view-2d` / `view-3d` | ROS2 apt key, legacy JetPack 5 `nova-carter-init` deb, RViz lidar views |
 
-## 阶段（`setup --list-stages`）
+## Stages (`setup --list-stages`)
 
-| 阶段 | 环境变量 | 默认 | 内容 |
+| Stage | Env var | Default | Action |
 |---|---|---|---|
-| project | `RUN_STAGE_PROJECT` | on | 同步工程到 `STAGING_DIR` |
-| tools | `RUN_INSTALL_TOOLS` | on | 编译工具 + parted/rsync/gnupg |
-| ros2 | `RUN_INSTALL_ROS2` | on | Ubuntu 版本匹配的 ROS2 |
-| led | `ENABLE_LED_FIRMWARE` | off | LED 板固件 |
-| chassis | `ENABLE_CHASSIS_FIRMWARE` | off | RMP220 底盘固件 |
-| lidar-clone / lidar-build | `ENABLE_LIDAR` (+`ENABLE_HESAI_3D`) | off | 雷达 SDK/ROS2 驱动 |
-| ssd | `ENABLE_SSD_FORMAT` | off | `/dev/nvme0n1` 无分区时 GPT + ext4（需确认，`-y` 跳过） |
-| rplidar | `ENABLE_RPLIDAR_IP` | off | 仅 carter；前雷达 .2 / 后雷达 .3 |
-| nova-init | `ENABLE_NOVA_INIT` | off | 写 `/etc/nova/manager_selection`，官方 apt 源，重试安装，壁纸脚本 |
-| docker | `ENABLE_DOCKER` | off | docker.io，data-root → `/mnt/nova_ssd/docker`，拉取 bring-up 镜像 |
-| tests | `RUN_TEST_AFTER_INSTALL` | off | 同 `test` |
+| project | `RUN_STAGE_PROJECT` | on | Sync the repo into `STAGING_DIR` |
+| tools | `RUN_INSTALL_TOOLS` | on | Build tools + parted/rsync/gnupg |
+| ros2 | `RUN_INSTALL_ROS2` | on | ROS2 matched to the Ubuntu release |
+| led | `ENABLE_LED_FIRMWARE` | off | LED board firmware (bossac) |
+| chassis | `ENABLE_CHASSIS_FIRMWARE` | off | RMP220 chassis firmware |
+| lidar-clone / lidar-build | `ENABLE_LIDAR` (+`ENABLE_HESAI_3D`) | off | Lidar SDK / ROS2 drivers |
+| ssd | `ENABLE_SSD_FORMAT` | off | GPT + ext4 on `/dev/nvme0n1` when it has no partitions (asks first; `-y` skips) |
+| rplidar | `ENABLE_RPLIDAR_IP` | off | Carter only: front lidar .2 / rear .3 |
+| nova-init | `ENABLE_NOVA_INIT` | off | `/etc/nova/manager_selection`, official NVIDIA apt repo, retried install, wallpaper script |
+| docker | `ENABLE_DOCKER` | off | docker.io, data-root → `/mnt/nova_ssd/docker`, pull the bring-up image |
+| tests | `RUN_TEST_AFTER_INSTALL` | off | Same as `test` |
 
-## 环境变量
+## Environment variables
 
-| 变量 | 默认 | 说明 |
+| Variable | Default | Meaning |
 |---|---|---|
 | `NOVA_DEVICE` | `carter` | `carter` / `devkit` |
-| `NOVA_CDN` | `com` | `com`（isaac.download.nvidia.com）或 `cn` |
-| `NOVA_IMAGE_TAG` | `release_3.2-aarch64` | bring-up 镜像 tag |
-| `RETRIES` | `5` | nova-init / docker pull 重试次数 |
-| `ASSUME_YES` | 关 | 拔线提示改为 45 s 等待，格式化自动确认 |
-| `DESKTOP_DIR` / `STAGING_DIR` / `LOG_FILE` / `ROS2_VERSION` / `UBUNTU_CODENAME` | 原值 | 路径与版本覆盖 |
+| `NOVA_CDN` | `com` | `com` (isaac.download.nvidia.com) or `cn` |
+| `NOVA_IMAGE_TAG` | `release_3.2-aarch64` | bring-up image tag |
+| `RETRIES` | `5` | attempts for nova-init / docker pull |
+| `ASSUME_YES` | off | cable prompts become 45 s waits, format is auto-confirmed |
+| `DESKTOP_DIR` / `STAGING_DIR` / `LOG_FILE` / `ROS2_VERSION` / `UBUNTU_CODENAME` | as before | path and version overrides |
 
-## 目录
+## Layout
 
 ```
-configs/docker/daemon.json      docker 配置（nvidia runtime，data-root 在 SSD）
-vendor/rplidar_tools/           set_rplidar_ip / show_112 / show_1213 源码 + CMakeLists
-src/carterinit/stages/          各阶段实现
-src/carterinit/commands/        子命令
+carterinit                      CLI entry point (python3, stdlib only)
+new.sh / test.sh / *.sh         thin wrappers around the CLI
+src/carterinit/stages/          one module per setup stage
+src/carterinit/commands/        subcommands
+configs/docker/daemon.json      docker: nvidia runtime, data-root on the SSD
+configs/launch, configs/rviz    launch / rviz files copied into the lidar workspaces
+vendor/LED, vendor/RMP220-SDK   firmware + flashing tools
+vendor/rplidar_tools            set_rplidar_ip / show_112 / show_1213 sources + CMakeLists
+packages/                       offline debs / zips (JetPack 5 nova-carter-init, Hesai ROS2)
+docs/orin-flashing-guide        JetPack 5.1.2 flashing notes
 ```
 
-## 装机后提示
+## After install
 
-- `nova-init` 之后必须 `sudo reboot`；壁纸脚本已自动执行，若 preflight 仍报 wallpaper 错误重跑 `sudo bash /opt/nvidia/nova/wallpaper/setup.sh`。
-- 2D 雷达配置提示错过：`sudo /opt/nvidia/nova/rplidar/setup.sh` 或 `python3 carterinit rplidar`；陀螺仪：`sudo /opt/nvidia/nova/segway/reconfigure.sh`。
-- `test_phc2sys_offsets` 失败：等 PTP 锁定后重跑；`ptp_lock` 失败通常和 3D 雷达相关，走 `lidar-route --hesai-setup`。
-- 遥控时手柄无响应：bringup 读 `/dev/input/js0`，LED 板 USB 占用 js0 时拔掉 LED 板 USB 再重启。
-- devkit 相机报错：先换线再换相机。
+- Reboot right after `nova-init`. The wallpaper script runs automatically; if preflight still reports a wallpaper error run `sudo bash /opt/nvidia/nova/wallpaper/setup.sh`.
+- Missed the 2D lidar prompt: `sudo /opt/nvidia/nova/rplidar/setup.sh` or `python3 carterinit rplidar`; gyro: `sudo /opt/nvidia/nova/segway/reconfigure.sh`.
+- `test_phc2sys_offsets` fails: wait for PTP lock and rerun. `ptp_lock` usually tracks the 3D lidar link → `lidar-route --hesai-setup`.
+- Gamepad does nothing in teleop: bringup reads `/dev/input/js0`; if the LED board occupies it, unplug the LED board USB and reboot.
+- Devkit camera errors: swap the cable first, then the camera.

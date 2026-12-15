@@ -1,7 +1,7 @@
 """``carterinit import-ros-key`` — modern ROS2 keyring + signed-by apt source.
 
-Replaces the legacy scripts/import_ros_key.sh which used the deprecated
-``apt-key add`` path and an inline, outdated PGP block.
+Uses a dearmored keyring plus a signed-by source instead of the deprecated
+``apt-key add`` path.
 """
 import subprocess
 from pathlib import Path

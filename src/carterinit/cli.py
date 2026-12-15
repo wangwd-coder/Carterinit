@@ -3,6 +3,10 @@ import argparse
 import sys
 
 from carterinit import __version__, config, util
+from carterinit.commands import (
+    bringup, cleanup, gamepad, import_ros_key, install_novainit, lidar_route,
+    rplidar, test as cmd_test, view,
+)
 from carterinit.log import Logger
 from carterinit.stages import STAGES, STAGE_NAMES, get_stage
 
@@ -70,7 +74,6 @@ def _build_parser():
         help="Force installation even if ENABLE_NOVA_CARTER_INIT is not set.",
     )
 
-    from carterinit.commands import bringup, cleanup, gamepad, lidar_route, rplidar
     bringup.build_parser(sub)
     lidar_route.build_parser(sub)
     rplidar.build_parser(sub)
@@ -171,11 +174,6 @@ def cmd_setup(args):
 
 
 def main(argv=None):
-    from carterinit.commands import (
-        bringup, cleanup, gamepad, import_ros_key, install_novainit, lidar_route,
-        rplidar, test as cmd_test, view,
-    )
-
     args = _build_parser().parse_args(argv)
     handlers = {
         "setup": cmd_setup,

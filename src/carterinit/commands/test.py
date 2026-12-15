@@ -1,8 +1,8 @@
 """``carterinit test`` — post-install hardware/ROS2 checks (best effort).
 
-Runs every check even when an earlier one fails, mirroring scripts/test.sh
-plus the field SOP's verification steps (nova_preflight_checker and the
-hints for its known failure signatures).
+Runs every check even when an earlier one fails, plus the field SOP's
+verification steps (nova_preflight_checker and hints for its known failure
+signatures).
 """
 import os
 import re
@@ -13,18 +13,19 @@ from pathlib import Path
 from carterinit import util
 from carterinit.config import detect_installed_ros2
 
-PREFLIGHT_HINTS = {
-    "wallpaper": "run: sudo bash /opt/nvidia/nova/wallpaper/setup.sh",
-    "phc2sys": "test_phc2sys_offsets: wait a minute for PTP to lock and rerun",
-    "ptp": "ptp_lock: usually the 3D lidar link — check the cable, then "
-           "`carterinit lidar-route` (after /opt/nvidia/nova/hesai/setup.sh)",
-    "3d lidar": "3D lidar check: if added after nova-init, run "
-                "sudo bash /opt/nvidia/nova/hesai/setup.sh && carterinit lidar-route",
-    "2d lidar": "2D lidar: front must be 192.168.1.2, rear 192.168.1.3 — "
-                "run `carterinit rplidar` or sudo /opt/nvidia/nova/rplidar/setup.sh",
-    "segway": "segway/IMU: rerun sudo /opt/nvidia/nova/segway/reconfigure.sh",
-    "hawk": "hawk camera: swap the cable first, then the camera",
-}
+# (regex matched against the checker output, hint to print)
+PREFLIGHT_HINTS = [
+    (r"wallpaper", "run: sudo bash /opt/nvidia/nova/wallpaper/setup.sh"),
+    (r"phc2sys", "wait a minute for PTP to lock, then rerun"),
+    (r"ptp", "usually the 3D lidar link: check the cable, then "
+             "`carterinit lidar-route --hesai-setup`"),
+    (r"3d|hesai|xt16", "3D lidar added after nova-init: "
+                       "sudo bash /opt/nvidia/nova/hesai/setup.sh && carterinit lidar-route"),
+    (r"2d|rplidar|s2e", "2D lidar: front must be 192.168.1.2, rear 192.168.1.3 — "
+                        "`carterinit rplidar` or sudo /opt/nvidia/nova/rplidar/setup.sh"),
+    (r"segway|imu", "rerun sudo /opt/nvidia/nova/segway/reconfigure.sh"),
+    (r"hawk|camera|argus", "camera: swap the cable first, then the camera"),
+]
 
 
 def _log(message):
@@ -55,15 +56,20 @@ def _preflight():
         _log("nova_preflight_checker was not found; is nova-orin-init installed?")
         return
     _log(f"Running {exe}")
-    rc = _run_best_effort("nova_preflight_checker", [exe])
-    if rc == 0:
+    try:
+        result = util.run([exe], check=False, capture=True)
+    except OSError as exc:
+        _log(f"nova_preflight_checker could not run: {exc}")
         return
-    _log("Preflight hints:")
-    _log("  " + PREFLIGHT_HINTS["wallpaper"])
-    _log("  " + PREFLIGHT_HINTS["phc2sys"])
-    _log("  " + PREFLIGHT_HINTS["ptp"])
-    _log("  " + PREFLIGHT_HINTS["2d lidar"])
-    _log("  " + PREFLIGHT_HINTS["3d lidar"])
+    text = (result.stdout or "") + (result.stderr or "")
+    print(text.rstrip())
+    if result.returncode == 0:
+        _log("Preflight passed")
+        return
+    _log(f"nova_preflight_checker failed (exit {result.returncode}); hints:")
+    for pattern, hint in PREFLIGHT_HINTS:
+        if re.search(pattern, text, re.IGNORECASE):
+            _log("  - " + hint)
 
 
 def main(args):

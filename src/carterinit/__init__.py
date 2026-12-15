@@ -5,4 +5,4 @@ surface (environment variables, wrapper scripts, staging directory and log
 file locations) is preserved for field compatibility.
 """
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
