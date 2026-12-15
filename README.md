@@ -21,12 +21,12 @@ The project targets the stock overseas network: no apt mirror swap, no proxy. Th
 
 | Item | Expected | Check |
 |---|---|---|
-| JetPack | **6.2.1** (L4T 36.4.3). 6.0 works with `nova-orin-init=1.3.1`; 6.2.2 does not install | `cat /etc/nv_tegra_release` |
+| JetPack | **5.1.2** (L4T 35.x) — the supported baseline (`nova-carter-init` 1.1.0 from `packages/`, see `docs/orin-flashing-guide`). JetPack 6.x is **at your own risk**: 6.0 needs `nova-orin-init=1.3.1`, 6.2.1 is reported working, 6.2.2 does not install | `cat /etc/nv_tegra_release` |
 | OS / user | Ubuntu 22.04, user `nvidia` with sudo | `lsb_release -cs` → `jammy` |
 | Internet | direct access to `isaac.download.nvidia.com` and Docker Hub | `curl -sI https://isaac.download.nvidia.com/nova-init/repos.key` |
 | Hardware | SSD visible, E-Stop released, charger unplugged for teleop | `lsblk /dev/nvme0n1` |
 
-Version details: [`docs/kb/nova-carter/jetpack-compat.md`](docs/kb/nova-carter/jetpack-compat.md).
+Version details: [`docs/kb/nova-carter/jetpack-compat.md`](docs/kb/nova-carter/jetpack-compat.md). Upgrading beyond 5.1.2 yourself is unsupported — do not open issues for it.
 
 ## Commands
 

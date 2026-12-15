@@ -11,13 +11,13 @@ Domain background: `docs/kb/nova-carter/` (hardware.md, network.md, software-sta
 
 | Check | Command on the robot | Expected |
 |---|---|---|
-| Right machine | `uname -m`, `cat /etc/nv_tegra_release` | `aarch64`, L4T **36.4.x** (JetPack 6.2.x) — see jetpack-compat.md |
+| Right machine | `uname -m`, `cat /etc/nv_tegra_release` | `aarch64`, L4T **35.x** (JetPack 5.1.2 — the supported baseline). L4T 36.x means the user upgraded JetPack themselves: help only if asked, state that it is unsupported |
 | Ubuntu / user | `lsb_release -cs`, `whoami` | `jammy`, `nvidia` with sudo |
 | SSD present | `lsblk /dev/nvme0n1` | disk exists (formatting is a gated stage) |
 | Robot powered, E-Stop released | LED bar | yellow on boot is normal; red + beep = E-Stop engaged (twist to release) |
 | Internet | `curl -sI https://isaac.download.nvidia.com/nova-init/repos.key` | HTTP 200 |
 
-If JetPack is not 6.2.x, stop: reflash first (`docs/orin-flashing-guide` is the legacy JP5 guide; for JP6 use SDK Manager with the JetPack 6.2.1 bundle).
+If JetPack is not 5.1.2 and the user wants the supported path, reflash with `docs/orin-flashing-guide`. Do not talk them into 6.x.
 
 ## Order (the installer already encodes it)
 
@@ -25,7 +25,8 @@ If JetPack is not 6.2.x, stop: reflash first (`docs/orin-flashing-guide` is the 
 project → tools → ros2 → [led] → [chassis] → [lidar-clone] → [lidar-build] → ssd → rplidar → nova-init → docker → tests
 ```
 
-1. **Full run**: `ENABLE_SSD_FORMAT=true ENABLE_RPLIDAR_IP=true ENABLE_NOVA_INIT=true ENABLE_DOCKER=true RUN_TEST_AFTER_INSTALL=true ./new.sh`
+1. **Full run (JetPack 5.1.2, supported)**: `ENABLE_SSD_FORMAT=true ENABLE_RPLIDAR_IP=true ENABLE_DOCKER=true ./new.sh` then `python3 carterinit install-novainit --install` (legacy `nova-carter-init` 1.1.0 deb from `packages/`), reboot, `./test.sh`. Do **not** enable the `nova-init` stage on 5.1.2 — it installs `nova-orin-init`, which needs JetPack 6.
+   - JetPack 6.x users (unsupported, at their own risk): add `ENABLE_NOVA_INIT=true RUN_TEST_AFTER_INSTALL=true` to the `./new.sh` line instead of `install-novainit`.
    - Devkit: add `NOVA_DEVICE=devkit` (skips rplidar, pulls `nova_developer_kit_bringup`).
 2. **Reboot immediately after nova-init** (the CLI prints the hint). Wallpaper script runs on boot.
 3. `./test.sh` → `nova_preflight_checker` + topic/camera/joystick checks. Compare against `docs/kb/nova-carter/troubleshooting.md`.

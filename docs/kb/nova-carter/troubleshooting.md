@@ -44,10 +44,10 @@ The robot ignores movement commands while on the wall charger — unplug before 
 
 - `Could not resolve host: urm.nvidia.com` → the docs point at an NVIDIA-internal repo. Use the public source in [`software-stack.md`](software-stack.md). [S23]
 - `gpg: no valid OpenPGP data found` → download the key manually and dearmor it (public repo command). [S23]
-- `nova-orin-init : Depends: nvidia-l4t-core (>= 36.4.0) (< 36.5.0) …` → JetPack too new (6.2.2 / L4T 36.5). Reflash to **JetPack 6.2.1**. [S24]
+- `nova-orin-init : Depends: nvidia-l4t-core (>= 36.4.0) (< 36.5.0) …` → JetPack 6.2.2 (unsupported). Supported fix: reflash to **JetPack 5.1.2** and use `install-novainit` (legacy deb). Forum reports 6.2.1 works too — at the user's own risk. [S24]
 - JetPack 6.0 → `sudo apt install -y nova-orin-init=1.3.1`. [S23]
 - `nova-carter-init` is the deprecated JetPack 5 name; use `nova-orin-init`. [S23]
 
 ## Hardware checklist before blaming software
 
-E-Stop released · lidar cover removed · charger unplugged · SSD visible in `lsblk` · `cat /etc/nv_tegra_release` is R36.4.x · ethernet cables on the correct ports. [S3][S25]
+E-Stop released · lidar cover removed · charger unplugged · SSD visible in `lsblk` · `cat /etc/nv_tegra_release` is R35.x (JetPack 5.1.2, supported) · ethernet cables on the correct ports. [S3][S25]

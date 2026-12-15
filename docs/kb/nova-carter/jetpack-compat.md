@@ -1,14 +1,16 @@
 # JetPack ↔ Isaac ROS ↔ Nova Orin Init compatibility
 
+**Owner's position: JetPack 5.1.2 is the recommended, supported baseline.** Anything below the first row is reference material collected from NVIDIA's docs and forums; users who upgrade on their own are on their own and should not file issues about it.
+
 Isaac ROS 3.2 targets JetPack **6.2.x** (L4T 36.4.x). Nova Orin Init is published with hard `nvidia-l4t-core` / `nvidia-jetpack` dependency ranges, so the L4T version decides whether `apt install nova-orin-init` even resolves. [S9][S10][S23]
 
 | JetPack | L4T | Isaac ROS | nova-orin-init | Status |
 |---|---|---|---|---|
-| 5.1.2 | 35.x | 2.1 | `nova-carter-init` 1.x (deprecated, legacy deb in `packages/`) | Legacy; only for old images. [S10][S23] |
+| **5.1.2** | **35.x** | **2.1** | **`nova-carter-init` 1.1.0** (deb in `packages/`, `docs/orin-flashing-guide`) | **Recommended and supported by this project.** [S10][S23] |
 | 6.0 | 36.3 | 3.1 | `nova-orin-init` **1.3.1** (pin: `sudo apt install -y nova-orin-init=1.3.1`) | Works with the pin; newer package versions refuse to install. [S23] |
 | 6.1 | 36.4.0 | 3.1 | `nova-orin-init` ≥ 1.3.3 | OK per dependency range. [S24] |
-| **6.2.1** | **36.4.3** | **3.2** | latest `nova-orin-init` | **Recommended / confirmed working** (Segway's own advice). [S23][S24] |
-| 6.2.2 | 36.5.0 | 3.2 | — | `nova-orin-init` unmet dependencies (`nvidia-l4t-core (>= 36.4.0) (< 36.5.0)`). Reflash to 6.2.1. [S24] |
+| 6.2.1 | 36.4.3 | 3.2 | latest `nova-orin-init` | Reported working (Segway's advice on the forum); unsupported here. [S23][S24] |
+| 6.2.2 | 36.5.0 | 3.2 | — | `nova-orin-init` unmet dependencies (`nvidia-l4t-core (>= 36.4.0) (< 36.5.0)`). Not installable. [S24] |
 
 ## How to read the version on the robot
 

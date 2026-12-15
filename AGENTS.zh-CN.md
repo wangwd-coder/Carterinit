@@ -18,6 +18,7 @@ Owner 已经拍板的产品决策（不要重新讨论）：
 - 目标网络是**海外/原生**环境：**无代理、不换 apt 源、无 Clash**。所有代理相关代码是刻意删掉的。
 - nova-init apt 源默认 `NOVA_CDN=com`（`isaac.download.nvidia.com`）；`cn` 只是兜底开关。
 - 默认设备 `carter`；`devkit`（Nova Orin Developer Kit）是一等公民，通过 `--device` / `NOVA_DEVICE` 切换。
+- **JetPack 5.1.2 是推荐且受支持的基线**（`nova-carter-init` 旧版 deb）。JetPack 6 / `nova-orin-init` 路线仅作参考——自行升级者后果自负。文档和回答里不要"推荐"6.x。
 - 默认关闭的阶段由环境变量门控（见 `config.flag`），所以直接 `./new.sh` 不具破坏性。
 
 ## Agent 应该跑的命令

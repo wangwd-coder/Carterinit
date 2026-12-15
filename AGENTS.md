@@ -18,6 +18,7 @@ Hard product decisions already made by the owner (do not re-litigate):
 - Target network is the **overseas/stock** one: **no proxy, no apt mirror swap, no Clash**. Anything proxy-related was removed on purpose.
 - The nova-init apt repo defaults to `NOVA_CDN=com` (`isaac.download.nvidia.com`); `cn` is only a fallback switch.
 - Default device is `carter`; `devkit` (Nova Orin Developer Kit) is a first-class alternative selected by `--device` / `NOVA_DEVICE`.
+- **JetPack 5.1.2 is the recommended, supported baseline** (`nova-carter-init` legacy deb). The JetPack 6 / `nova-orin-init` path is kept for reference only — users who upgrade on their own are on their own. Do not "recommend" 6.x in docs or answers.
 - Off-by-default stages are gated by env flags (see `config.flag`), so a plain `./new.sh` is non-destructive.
 
 ## Commands an agent should run

@@ -57,7 +57,7 @@ Robot ignores movement commands while on the wall charger — unplug before tele
   echo "deb [signed-by=/usr/share/keyrings/nvidia-nova.gpg] https://isaac.download.nvidia.com/nova-init jammy main" | sudo tee /etc/apt/sources.list.d/nvidia-nova.list
   sudo apt update && sudo apt install -y nova-orin-init
   ```
-- `Depends: nvidia-l4t-core (>= 36.4.0) (< 36.5.0) … nvidia-jetpack (>= 6.1) (< 6.3) … ntp` → JetPack too new (6.2.2 / L4T 36.5). Reflash to **JetPack 6.2.1 (L4T 36.4.3)**; confirmed working.
+- `Depends: nvidia-l4t-core (>= 36.4.0) (< 36.5.0) … nvidia-jetpack (>= 6.1) (< 6.3) … ntp` → user is on JetPack 6.2.2 (unsupported). Supported fix: reflash to **JetPack 5.1.2** and use the legacy `install-novainit` path; forum reports 6.2.1 also works, at their own risk.
 - JP 6.0 (L4T 36.3) → pin `sudo apt install -y nova-orin-init=1.3.1`.
 - `nova-carter-init` → deprecated name; use `nova-orin-init` (the legacy deb in `packages/` is JetPack 5 only).
 

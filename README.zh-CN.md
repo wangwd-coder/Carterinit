@@ -21,12 +21,12 @@ python3 carterinit cleanup --all-downloads   # 出厂清理 ~/Downloads
 
 | 项目 | 要求 | 检查 |
 |---|---|---|
-| JetPack | **6.2.1**（L4T 36.4.3）。6.0 需固定 `nova-orin-init=1.3.1`；6.2.2 装不上 | `cat /etc/nv_tegra_release` |
+| JetPack | **5.1.2**（L4T 35.x）——支持的基线（`packages/` 里的 `nova-carter-init` 1.1.0，刷机见 `docs/orin-flashing-guide`）。JetPack 6.x **后果自负**：6.0 需 `nova-orin-init=1.3.1`，6.2.2 装不上，6.2.1 据反馈可用 | `cat /etc/nv_tegra_release` |
 | 系统 / 用户 | Ubuntu 22.04，`nvidia` 用户且有 sudo | `lsb_release -cs` → `jammy` |
 | 网络 | 能直连 `isaac.download.nvidia.com` 和 Docker Hub | `curl -sI https://isaac.download.nvidia.com/nova-init/repos.key` |
 | 硬件 | SSD 可见、急停已释放、遥控前拔掉充电器 | `lsblk /dev/nvme0n1` |
 
-版本细节见 [`docs/kb/nova-carter/jetpack-compat.md`](docs/kb/nova-carter/jetpack-compat.md)。
+版本细节见 [`docs/kb/nova-carter/jetpack-compat.md`](docs/kb/nova-carter/jetpack-compat.md)。自行升级到 5.1.2 之后的版本概不负责，勿提 issue。
 
 ## 命令
 
