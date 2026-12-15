@@ -1,6 +1,6 @@
 # Nova Carter — knowledge base
 
-Collected facts for AI agents and engineers working on **NVIDIA Nova Carter** (by Segway Robotics) and the **Nova Orin Developer Kit**. Every file cites `[S#]` entries from [`sources.md`](sources.md) (consulted 2025-12-15 unless noted). Facts marked *unverified* come from forum posts or third-party summaries and should be checked on the real robot before relying on them.
+Collected facts for AI agents and engineers working on **NVIDIA Nova Carter** (by Segway Robotics) and the **Nova Orin Developer Kit**. Every file cites `[S#]` entries from [`sources.md`](sources.md) (consulted 2026-12-15 unless noted). Facts marked *unverified* come from forum posts or third-party summaries and should be checked on the real robot before relying on them.
 
 | File | Covers |
 |---|---|

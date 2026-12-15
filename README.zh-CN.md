@@ -17,18 +17,41 @@ python3 carterinit cleanup --all-downloads   # 出厂清理 ~/Downloads
 
 > 仓库面向海外网络：不换 apt 源、不走代理，nova-init 仓库默认 `NOVA_CDN=com`。
 
+## 环境要求
+
+| 项目 | 要求 | 检查 |
+|---|---|---|
+| JetPack | **6.2.1**（L4T 36.4.3）。6.0 需固定 `nova-orin-init=1.3.1`；6.2.2 装不上 | `cat /etc/nv_tegra_release` |
+| 系统 / 用户 | Ubuntu 22.04，`nvidia` 用户且有 sudo | `lsb_release -cs` → `jammy` |
+| 网络 | 能直连 `isaac.download.nvidia.com` 和 Docker Hub | `curl -sI https://isaac.download.nvidia.com/nova-init/repos.key` |
+| 硬件 | SSD 可见、急停已释放、遥控前拔掉充电器 | `lsblk /dev/nvme0n1` |
+
+版本细节见 [`docs/kb/nova-carter/jetpack-compat.md`](docs/kb/nova-carter/jetpack-compat.md)。
+
 ## 命令
 
 | 命令 | 说明 |
 |---|---|
-| `./new.sh` / `setup` | 按阶段执行装机；`--list-stages`、`--dry-run`、`--stage NAME`、`--skip NAME` |
+| `./new.sh` / `setup` | 按阶段执行装机；`--list-stages`、`--dry-run`、`--stage NAME`、`--skip NAME`、`--device`、`--retries N`、`-y` |
 | `./test.sh` / `test` | ROS2 topic、Nova tests、`nova_preflight_checker`（失败时给出对应修复提示）、摄像头、手柄、网络 |
 | `bringup` | 拉起 bring-up 镜像：carter → `teleop.launch.py enable_3d_lidar:=False`，devkit → `sensors.launch.py`；`--with-3d-lidar` |
 | `rplidar` | 给前/后 2D 雷达配 192.168.1.2 / 192.168.1.3（交互拔插网线）；`--show` 仅探测，`--yes` 用 45 s 等待代替回车 |
 | `lidar-route` | 把 192.168.1.2/.3 的 /32 路由指到网卡（默认板载 `nvethernet` 口）；`--hesai-setup` 先跑 3D 雷达 setup |
 | `gamepad` | 蓝牙配对手柄（DualSense：长按 Create+PS 到蓝灯闪） |
 | `cleanup` | 清理 `~/Downloads`（`--downloads` 只删套件，`--all-downloads` 全清） |
-| `import-ros-key` / `install-novainit` / `view-2d` / `view-3d` | 原有命令 |
+| `import-ros-key` / `install-novainit` / `view-2d` / `view-3d` | ROS2 apt key、JetPack 5 时代的 `nova-carter-init` deb、RViz 雷达视图 |
+
+### 半成品续装
+
+阶段都是幂等的，缺什么补什么：
+
+```bash
+python3 carterinit setup --list-stages                      # 当前环境下会跑哪些
+python3 carterinit setup --dry-run                          # 只打印执行计划
+python3 carterinit setup --stage ssd --stage nova-init      # 只跑这两个
+python3 carterinit setup --skip led --skip chassis          # 跳过这两个跑其余
+NOVA_DEVICE=devkit python3 carterinit setup --stage docker  # devkit 变体
+```
 
 ## 阶段（`setup --list-stages`）
 
@@ -83,6 +106,7 @@ Agent 改这个仓库前先读 [`AGENTS.zh-CN.md`](AGENTS.zh-CN.md)（[English](
 
 ## 装机后提示
 
+- 有问题先查症状表：[`docs/kb/nova-carter/troubleshooting.md`](docs/kb/nova-carter/troubleshooting.md)（LED 颜色、preflight 失败、遥控、雷达、安装报错）。
 - `nova-init` 之后必须 `sudo reboot`；壁纸脚本已自动执行，若 preflight 仍报 wallpaper 错误重跑 `sudo bash /opt/nvidia/nova/wallpaper/setup.sh`。
 - 2D 雷达配置提示错过：`sudo /opt/nvidia/nova/rplidar/setup.sh` 或 `python3 carterinit rplidar`；陀螺仪：`sudo /opt/nvidia/nova/segway/reconfigure.sh`。
 - `test_phc2sys_offsets` 失败：等 PTP 锁定后重跑；`ptp_lock` 失败通常和 3D 雷达相关，走 `lidar-route --hesai-setup`。

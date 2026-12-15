@@ -17,6 +17,17 @@ python3 carterinit cleanup --all-downloads  # ship-clean ~/Downloads
 
 The project targets the stock overseas network: no apt mirror swap, no proxy. The nova-init apt repo defaults to `NOVA_CDN=com`.
 
+## Requirements
+
+| Item | Expected | Check |
+|---|---|---|
+| JetPack | **6.2.1** (L4T 36.4.3). 6.0 works with `nova-orin-init=1.3.1`; 6.2.2 does not install | `cat /etc/nv_tegra_release` |
+| OS / user | Ubuntu 22.04, user `nvidia` with sudo | `lsb_release -cs` → `jammy` |
+| Internet | direct access to `isaac.download.nvidia.com` and Docker Hub | `curl -sI https://isaac.download.nvidia.com/nova-init/repos.key` |
+| Hardware | SSD visible, E-Stop released, charger unplugged for teleop | `lsblk /dev/nvme0n1` |
+
+Version details: [`docs/kb/nova-carter/jetpack-compat.md`](docs/kb/nova-carter/jetpack-compat.md).
+
 ## Commands
 
 | Command | What it does |
@@ -29,6 +40,18 @@ The project targets the stock overseas network: no apt mirror swap, no proxy. Th
 | `gamepad` | Pair a controller over Bluetooth (DualSense: hold Create+PS until the light bar blinks) |
 | `cleanup` | Clean `~/Downloads` (`--downloads` removes only the kit, `--all-downloads` everything) |
 | `import-ros-key` / `install-novainit` / `view-2d` / `view-3d` | ROS2 apt key, legacy JetPack 5 `nova-carter-init` deb, RViz lidar views |
+
+### Resuming a half-configured robot
+
+Stages are idempotent; pick only what is missing:
+
+```bash
+python3 carterinit setup --list-stages                      # what would run with the current env
+python3 carterinit setup --dry-run                          # execution plan, no changes
+python3 carterinit setup --stage ssd --stage nova-init      # only these
+python3 carterinit setup --skip led --skip chassis          # everything else
+NOVA_DEVICE=devkit python3 carterinit setup --stage docker  # devkit variant
+```
 
 ## Stages (`setup --list-stages`)
 
@@ -89,6 +112,7 @@ Collected facts about the robot (hardware, network plan, software stack, JetPack
 
 ## After install
 
+- Something not working? Symptom → cause → fix: [`docs/kb/nova-carter/troubleshooting.md`](docs/kb/nova-carter/troubleshooting.md) (LED colours, preflight failures, teleop, lidar, install errors).
 - Reboot right after `nova-init`. The wallpaper script runs automatically; if preflight still reports a wallpaper error run `sudo bash /opt/nvidia/nova/wallpaper/setup.sh`.
 - Missed the 2D lidar prompt: `sudo /opt/nvidia/nova/rplidar/setup.sh` or `python3 carterinit rplidar`; gyro: `sudo /opt/nvidia/nova/segway/reconfigure.sh`.
 - `test_phc2sys_offsets` fails: wait for PTP lock and rerun. `ptp_lock` usually tracks the 3D lidar link → `lidar-route --hesai-setup`.

@@ -1,6 +1,6 @@
 # Sources
 
-Consulted 2025-12-15 unless noted. `[project]` marks facts that come from this repository's code or the owner's hardware experience (no public URL).
+Consulted 2026-12-15 unless noted. `[project]` marks facts that come from this repository's code or the owner's hardware experience (no public URL).
 
 | ID | URL | Used for |
 |---|---|---|
