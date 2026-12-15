@@ -57,6 +57,7 @@ vendor/rplidar_tools           set_rplidar_ip / show_112 / show_1213 源码（�
 packages/                      离线 deb/zip（JetPack 5 时代 nova-carter-init，Hesai ROS2 zip）
 docs/orin-flashing-guide/      JetPack 5.1.2 刷机笔记
 docs/kb/nova-carter/           知识库（硬件、网络、软件、故障排查、来源）
+docs/filing-issues.md          如何提 Issue（EN/中文）；表单在 .github/ISSUE_TEMPLATE/——替 owner 提 issue 前先读
 .claude/skills/                给 agent 的任务技能（见下）
 AGENTS.md / AGENTS.zh-CN.md    本指南，英文 + 中文（保持同步）
 CLAUDE.md                      Claude Code 指向本指南的入口

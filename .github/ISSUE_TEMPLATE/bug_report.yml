@@ -1,0 +1,116 @@
+name: Bug report / 问题反馈
+description: Something failed during install, test or teleop / 安装、检测或遥控出错
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Read first / 先看这里**: [troubleshooting table](https://github.com/wangwd-coder/Carterinit/blob/main/docs/kb/nova-carter/troubleshooting.md) — the common cases (red LED + beep, amber LED, `/dev/input/js0`, `nova_preflight_checker` failures) are answered there.
+        Supported baseline is **JetPack 5.1.2**. Reports from JetPack 6.x images are welcome but will be tagged `unsupported-image` and not prioritised.
+
+  - type: input
+    id: device
+    attributes:
+      label: Robot / 机型
+      description: Nova Carter or Nova Orin Developer Kit
+      placeholder: Nova Carter
+    validations:
+      required: true
+
+  - type: input
+    id: jetpack
+    attributes:
+      label: JetPack / L4T version
+      description: "Output of `cat /etc/nv_tegra_release | head -1` and `lsb_release -cs`"
+      placeholder: "# R35 (release), REVISION: 4.1 ...  jammy"
+    validations:
+      required: true
+
+  - type: input
+    id: carterinit
+    attributes:
+      label: Carterinit version
+      description: "`git rev-parse --short HEAD` or the tarball name"
+      placeholder: 1c53d97 / Carterinit-1c53d97.tar.gz
+    validations:
+      required: true
+
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Where did it fail / 哪一步出错
+      options:
+        - setup (a stage)
+        - test / nova_preflight_checker
+        - bringup / teleop
+        - lidar-route (3D lidar)
+        - rplidar (2D lidar IP)
+        - gamepad
+        - view-2d / view-3d
+        - cleanup
+        - other / not sure
+    validations:
+      required: true
+
+  - type: input
+    id: flags
+    attributes:
+      label: Exact command and env flags / 完整命令与开关
+      description: "Copy-paste the full command line, including every `ENABLE_*=true`"
+      placeholder: ENABLE_SSD_FORMAT=true ... ./new.sh
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened / 现象
+      description: "What you saw, in order. Include the last ~40 lines of `/tmp/carterinit-install.log` if the install failed."
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect / 预期结果
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Context / 其他信息
+      description: |
+        Fill what applies, delete the rest — it saves a round trip:
+        - LED bar colour (green / amber / red / off) and any beeps
+        - Was the wall charger plugged in? E-Stop released?
+        - Robot is on the **stock overseas network** (no proxy, no apt mirror swap)? Mirror/proxy setups are unsupported — say so if you use one.
+        - `./test.sh` summary line (`N passed, M failed`) and the failed test names
+        - For lidar issues: `ip addr show eno1`, `ping 192.168.1.201` (Hesai), `ping 192.168.11.2` / `.3` (RPLIDAR)
+        - For camera issues: `ros2 topic list | grep -E "image|stereo|hawk|owl"`
+        - For gamepad issues: `ls -l /dev/input/js*`
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried / 已尝试
+      description: "Re-ran the stage? Rebooted? Which troubleshooting rows did you check?"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist / 自查
+      options:
+        - label: I attached the relevant log excerpt (not a screenshot of a terminal if text is possible).
+          required: true
+        - label: I checked the troubleshooting table and the [QUICKSTART](https://github.com/wangwd-coder/Carterinit/blob/main/QUICKSTART.md) "Stuck?" section.
+          required: true
+        - label: No passwords, tokens, Wi-Fi keys or proxy configs are in this report.
+          required: true

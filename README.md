@@ -118,6 +118,7 @@ Collected facts about the robot (hardware, network plan, software stack, JetPack
 
 ## After install
 
+- Found a real bug or stuck after the table below? [How to file an issue](docs/filing-issues.md) — the bug form asks for the log tail, LED colour and the two diagnostic commands for your area, so read it before posting.
 - Something not working? Symptom → cause → fix: [`docs/kb/nova-carter/troubleshooting.md`](docs/kb/nova-carter/troubleshooting.md) (LED colours, preflight failures, teleop, lidar, install errors).
 - Reboot right after `nova-init`. The wallpaper script runs automatically; if preflight still reports a wallpaper error run `sudo bash /opt/nvidia/nova/wallpaper/setup.sh`.
 - Missed the 2D lidar prompt: `sudo /opt/nvidia/nova/rplidar/setup.sh` or `python3 carterinit rplidar`; gyro: `sudo /opt/nvidia/nova/segway/reconfigure.sh`.

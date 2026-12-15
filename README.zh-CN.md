@@ -113,6 +113,7 @@ Agent 改这个仓库前先读 [`AGENTS.zh-CN.md`](AGENTS.zh-CN.md)（[English](
 ## 装机后提示
 
 - 有问题先查症状表：[`docs/kb/nova-carter/troubleshooting.md`](docs/kb/nova-carter/troubleshooting.md)（LED 颜色、preflight 失败、遥控、雷达、安装报错）。
+- 查完还有 bug？看[如何提 Issue](docs/filing-issues.md)——bug 表单要日志尾部、灯条颜色和对应领域的两条诊断命令，发之前先读。
 - `nova-init` 之后必须 `sudo reboot`；壁纸脚本已自动执行，若 preflight 仍报 wallpaper 错误重跑 `sudo bash /opt/nvidia/nova/wallpaper/setup.sh`。
 - 2D 雷达配置提示错过：`sudo /opt/nvidia/nova/rplidar/setup.sh` 或 `python3 carterinit rplidar`；陀螺仪：`sudo /opt/nvidia/nova/segway/reconfigure.sh`。
 - `test_phc2sys_offsets` 失败：等 PTP 锁定后重跑；`ptp_lock` 失败通常和 3D 雷达相关，走 `lidar-route --hesai-setup`。

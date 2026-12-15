@@ -1,0 +1,35 @@
+name: Question / 使用咨询
+description: How do I …, or is X supported / 功能与用法咨询
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Usage questions are fine here. Please check first:
+        - [QUICKSTART](https://github.com/wangwd-coder/Carterinit/blob/main/QUICKSTART.md) (中文: [QUICKSTART.zh-CN.md](https://github.com/wangwd-coder/Carterinit/blob/main/QUICKSTART.zh-CN.md))
+        - [README stage table](https://github.com/wangwd-coder/Carterinit#stages-setup---list-stages)
+        - [Knowledge base](https://github.com/wangwd-coder/Carterinit/tree/main/docs/kb/nova-carter)
+
+  - type: input
+    id: device
+    attributes:
+      label: Robot / 机型
+      placeholder: Nova Carter
+    validations:
+      required: true
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Question / 问题
+      description: What are you trying to achieve, and what have you already read or tried?
+    validations:
+      required: true
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: Bigger picture / 最终目标
+      description: One or two sentences — often there is a simpler route than the one you are asking about.
+    validations:
+      required: false

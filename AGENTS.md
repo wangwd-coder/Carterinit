@@ -57,6 +57,7 @@ vendor/rplidar_tools           set_rplidar_ip / show_112 / show_1213 sources (bu
 packages/                      offline debs/zips (legacy JetPack 5 nova-carter-init, Hesai ROS2 zip)
 docs/orin-flashing-guide/      JetPack 5.1.2 flashing notes
 docs/kb/nova-carter/           knowledge base (hardware, network, software, troubleshooting, sources)
+docs/filing-issues.md          how to file an issue (EN/中文); forms in .github/ISSUE_TEMPLATE/ — read before opening one for the owner
 .claude/skills/                task skills for agents (see below)
 AGENTS.md / AGENTS.zh-CN.md    this guide, English + Chinese (keep in sync)
 CLAUDE.md                      Claude Code pointer to this guide

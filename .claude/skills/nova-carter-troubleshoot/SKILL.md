@@ -5,6 +5,8 @@ description: Diagnose Nova Carter symptoms — LED colours, amber "locked" host,
 
 # Nova Carter troubleshooting
 
+> Symptom not in the KB table and it looks like a Carterinit bug? Follow `docs/filing-issues.md` ("For AI agents filing on behalf of a user"): run the read-only diagnostics yourself, quote log lines verbatim, name the commit and device, say which troubleshooting row you checked and why its fix did not apply, one problem per issue.
+
 Full detail with sources: `docs/kb/nova-carter/troubleshooting.md`. Work top-down: the first matching symptom decides the branch.
 
 ## 1. LED bar / beeper

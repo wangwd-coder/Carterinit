@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Troubleshooting table / 故障排查表
+    url: https://github.com/wangwd-coder/Carterinit/blob/main/docs/kb/nova-carter/troubleshooting.md
+    about: Symptom → cause → fix for LED colours, preflight failures, teleop, lidar, install errors. Check this before opening a bug.
+  - name: Quick start / 快速开始
+    url: https://github.com/wangwd-coder/Carterinit/blob/main/QUICKSTART.zh-CN.md
+    about: The 10-step path from crate to teleop on JetPack 5.1.2.
