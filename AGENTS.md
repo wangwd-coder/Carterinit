@@ -10,7 +10,7 @@ Read this file first; it is the map. Domain facts (hardware, network plan, LED s
 A stdlib-only Python 3 CLI (`src/carterinit/`) plus thin shell wrappers. It runs **on the robot** as the `nvidia` user with sudo, and turns the multi-document NVIDIA/Segway setup into one staged command:
 
 ```
-project → tools → ros2 → led → chassis → lidar-clone → lidar-build → ssd → rplidar → nova-init → docker → tests
+project → tools → ros2 → led → chassis → lidar-clone → lidar-build → ssd → rplidar → carter-init → nova-init → docker → tests
 ```
 
 Hard product decisions already made by the owner (do not re-litigate):
@@ -31,6 +31,8 @@ Hard product decisions already made by the owner (do not re-litigate):
 | Stage list / dry run | `python3 carterinit setup --list-stages` · `python3 carterinit setup --dry-run` |
 | Real run (on the robot only) | `ENABLE_SSD_FORMAT=true ENABLE_RPLIDAR_IP=true ENABLE_NOVA_INIT=true ENABLE_DOCKER=true RUN_TEST_AFTER_INSTALL=true ./new.sh` |
 
+JetPack 5.1.2 (supported) run: `ENABLE_SSD_FORMAT=true ENABLE_RPLIDAR_IP=true ENABLE_NOVA_CARTER_INIT=true ENABLE_DOCKER=true ./new.sh`. Customer docs: `QUICKSTART.md` / `QUICKSTART.zh-CN.md`; release tarball: `scripts/make_release.sh`.
+
 There is no unit-test suite; the CLI is exercised on hardware. Keep it that way unless the owner asks for tests. **Anything that touches disks, network interfaces, apt sources or firmware is hardware-only — never execute it on the dev Mac.** `--dry-run` is safe everywhere.
 
 ## Repository map
@@ -46,6 +48,8 @@ src/carterinit/
   stages/__init__.py   Stage dataclass + STAGES registry (ordering + descriptions live HERE)
   stages/<name>.py     one module per stage: is_enabled(cfg) + run(cfg, logger)
   commands/<name>.py   one module per subcommand: run(args) (plus helper functions)
+scripts/make_release.sh        customer tarball (git archive of HEAD)
+QUICKSTART.md / .zh-CN.md      customer-facing 10-step guide (EN / 中文)
 configs/docker/daemon.json     nvidia runtime + data-root on the SSD
 configs/launch, configs/rviz   files copied into the lidar workspaces
 vendor/LED, vendor/RMP220-SDK  firmware + flashing tools (bossac)

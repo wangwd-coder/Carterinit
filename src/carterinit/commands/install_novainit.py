@@ -1,24 +1,17 @@
 """``carterinit install-novainit`` — legacy nova-carter-init package (JetPack 5 only).
 
-The deb depends on JetPack 5.x and fails on JetPack 6.2, so installation is
-skipped unless ENABLE_NOVA_CARTER_INIT=true or --install is given.
+The deb depends on JetPack 5.x and fails on JetPack 6, so installation is
+skipped unless ENABLE_NOVA_CARTER_INIT=true or --install is given. The same
+step is available as the ``carter-init`` setup stage.
 """
-from carterinit import util
-from carterinit.config import env_bool, load_config
-
-_NOVA_DEB = "nova-carter-init_1.1.0-1_arm64.deb"
+from carterinit.config import load_config
+from carterinit.stages import carter_init
 
 
 def main(args):
     cfg = load_config()
-
-    for scope in ("all", "default", "lo"):
-        util.run(["sysctl", "-w", f"net.ipv6.conf.{scope}.disable_ipv6=1"], sudo=True)
-
-    deb = cfg.package_dir / _NOVA_DEB
-    if args.install or env_bool("ENABLE_NOVA_CARTER_INIT", False):
-        util.require_file(deb)
-        util.run(["apt", "install", str(deb)], sudo=True)
+    if args.install or cfg.flag("carter-init"):
+        carter_init.install(cfg, logger=None)
         print("nova-carter-init installed")
     else:
         print(

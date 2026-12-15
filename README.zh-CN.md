@@ -1,6 +1,7 @@
 # Carterinit（中文）
 
 > English: [README.md](README.md)
+> 站在机器人前面？→ [QUICKSTART.zh-CN.md](QUICKSTART.zh-CN.md)（10 步，JetPack 5.1.2）
 
 Nova Carter / Nova Developer Kit (Jetson Orin, Ubuntu 22.04) 出厂装机助手。
 一条命令完成：基础工具 → ROS2 → 固件 → 雷达驱动 → SSD 格式化 → 2D 雷达 IP → `nova-orin-init` → Docker + bring-up 镜像 → 自检。
@@ -15,7 +16,11 @@ python3 carterinit bringup     # 跑 teleop / sensors
 python3 carterinit cleanup --all-downloads   # 出厂清理 ~/Downloads
 ```
 
+上面是 JetPack 6 流程（`nova-orin-init`，不受支持）。受支持的 **JetPack 5.1.2** 基线把 `ENABLE_NOVA_INIT=true RUN_TEST_AFTER_INSTALL=true` 换成 `ENABLE_NOVA_CARTER_INIT=true`——见 [QUICKSTART.zh-CN.md](QUICKSTART.zh-CN.md)。
+
 > 仓库面向海外网络：不换 apt 源、不走代理，nova-init 仓库默认 `NOVA_CDN=com`。
+
+客户发布包：`scripts/make_release.sh` → `dist/Carterinit-<版本>.tar.gz`（HEAD 的 git archive，含 `vendor/` 和 `packages/`）。
 
 ## 环境要求
 
@@ -65,6 +70,7 @@ NOVA_DEVICE=devkit python3 carterinit setup --stage docker  # devkit 变体
 | lidar-clone / lidar-build | `ENABLE_LIDAR` (+`ENABLE_HESAI_3D`) | off | 雷达 SDK/ROS2 驱动 |
 | ssd | `ENABLE_SSD_FORMAT` | off | `/dev/nvme0n1` 无分区时 GPT + ext4（需确认，`-y` 跳过） |
 | rplidar | `ENABLE_RPLIDAR_IP` | off | 仅 carter；前雷达 .2 / 后雷达 .3 |
+| carter-init | `ENABLE_NOVA_CARTER_INIT` | off | **JetPack 5.1.2 路线**：装 `packages/nova-carter-init_1.1.0-1_arm64.deb`；L4T 36 上直接拒绝 |
 | nova-init | `ENABLE_NOVA_INIT` | off | 写 `/etc/nova/manager_selection`，官方 apt 源，重试安装，壁纸脚本 |
 | docker | `ENABLE_DOCKER` | off | docker.io，data-root → `/mnt/nova_ssd/docker`，拉取 bring-up 镜像 |
 | tests | `RUN_TEST_AFTER_INSTALL` | off | 同 `test` |

@@ -148,6 +148,7 @@ def load_config():
         # Field kit stages (all opt-in).
         "ssd": env_bool("ENABLE_SSD_FORMAT", False),
         "rplidar": env_bool("ENABLE_RPLIDAR_IP", False),
+        "carter-init": env_bool("ENABLE_NOVA_CARTER_INIT", False),
         "nova-init": env_bool("ENABLE_NOVA_INIT", False),
         "docker": env_bool("ENABLE_DOCKER", False),
     }

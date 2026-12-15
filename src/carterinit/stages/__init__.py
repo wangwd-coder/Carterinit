@@ -7,7 +7,8 @@ from dataclasses import dataclass
 from typing import Callable
 
 from carterinit.stages import (
-    chassis, docker, led, lidar, nova_init, project, rplidar, ros2, ssd, tests, tools,
+    carter_init, chassis, docker, led, lidar, nova_init, project, rplidar, ros2, ssd,
+    tests, tools,
 )
 
 
@@ -64,6 +65,11 @@ STAGES = [
         "rplidar",
         "Assign 192.168.1.2/.3 to the front/rear 2D lidars via the on-board port (carter, default: off)",
         rplidar.is_enabled, rplidar.run,
+    ),
+    Stage(
+        "carter-init",
+        "Install the legacy nova-carter-init deb from packages/ (JetPack 5.1.2 only, default: off)",
+        carter_init.is_enabled, carter_init.run,
     ),
     Stage(
         "nova-init",

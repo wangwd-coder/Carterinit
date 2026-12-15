@@ -13,7 +13,7 @@ Segway's Quick Start Guide (PDF) and the Nova Carter Product Manual cover the sa
 ## Carterinit stages
 
 ```
-project → tools → ros2 → led → chassis → lidar-clone → lidar-build → ssd → rplidar → nova-init → docker → tests
+project → tools → ros2 → led → chassis → lidar-clone → lidar-build → ssd → rplidar → carter-init → nova-init → docker → tests
 ```
 
 | Stage | Official step | What it does | Gate |
@@ -27,7 +27,8 @@ project → tools → ros2 → led → chassis → lidar-clone → lidar-build �
 | `lidar-build` | — | colcon-build the lidar workspace on the SSD. | `ENABLE_LIDAR` |
 | `ssd` | Jetson setup | Formats `/dev/nvme0n1` (confirm), mounts at `/mnt/nova_ssd`, moves Docker data-root. | `ENABLE_SSD_FORMAT` |
 | `rplidar` | Nova Carter getting started | Builds `rplidar_tools`, assigns front `.2` / rear `.3` (physical unplug/plug). | `ENABLE_RPLIDAR_IP` |
-| `nova-init` | Nova Carter getting started | Writes `/etc/nova/manager_selection` (`nova-carter` / `nova-devkit`), the public apt source + key, installs `nova-orin-init`. | `ENABLE_NOVA_INIT` |
+| `carter-init` | Nova Carter getting started (JetPack 5) | **Supported path.** Installs `packages/nova-carter-init_1.1.0-1_arm64.deb`; refuses on L4T 36. Same step as `install-novainit --install`. | `ENABLE_NOVA_CARTER_INIT` |
+| `nova-init` | Nova Carter getting started | Writes `/etc/nova/manager_selection` (`nova-carter` / `nova-devkit`), the public apt source + key, installs `nova-orin-init`. JetPack 6 only, unsupported. | `ENABLE_NOVA_INIT` |
 | `docker` | Developer env | Installs Docker + nvidia-container-toolkit, installs `configs/docker/daemon.json` (nvidia runtime, data-root on SSD), pulls the Nova bring-up image (`NOVA_IMAGE_TAG`). | `ENABLE_DOCKER` |
 | `tests` | Preflight | Runs `nova_preflight_checker` after a reboot. | `RUN_TEST_AFTER_INSTALL` |
 

@@ -10,7 +10,7 @@
 一个纯标准库的 Python 3 CLI（`src/carterinit/`）加几个薄 shell 包装。它**在机器人上**以 `nvidia` 用户 + sudo 运行，把 NVIDIA/Segway 多份文档的装机流程收成一条分阶段命令：
 
 ```
-project → tools → ros2 → led → chassis → lidar-clone → lidar-build → ssd → rplidar → nova-init → docker → tests
+project → tools → ros2 → led → chassis → lidar-clone → lidar-build → ssd → rplidar → carter-init → nova-init → docker → tests
 ```
 
 Owner 已经拍板的产品决策（不要重新讨论）：
@@ -31,6 +31,8 @@ Owner 已经拍板的产品决策（不要重新讨论）：
 | 阶段列表 / 演练 | `python3 carterinit setup --list-stages` · `python3 carterinit setup --dry-run` |
 | 真实运行（仅机器人） | `ENABLE_SSD_FORMAT=true ENABLE_RPLIDAR_IP=true ENABLE_NOVA_INIT=true ENABLE_DOCKER=true RUN_TEST_AFTER_INSTALL=true ./new.sh` |
 
+JetPack 5.1.2（受支持）运行：`ENABLE_SSD_FORMAT=true ENABLE_RPLIDAR_IP=true ENABLE_NOVA_CARTER_INIT=true ENABLE_DOCKER=true ./new.sh`。客户文档：`QUICKSTART.md` / `QUICKSTART.zh-CN.md`；发布包：`scripts/make_release.sh`。
+
 没有单元测试套件；CLI 在真机上验证。Owner 不要求就保持这样。**任何碰磁盘、网卡、apt 源、固件的操作都只在真机做——绝不在开发 Mac 上执行。** `--dry-run` 在哪都安全。
 
 ## 仓库地图
@@ -46,6 +48,8 @@ src/carterinit/
   stages/__init__.py   Stage dataclass + STAGES 注册表（顺序和描述都在这里）
   stages/<name>.py     每阶段一个模块：is_enabled(cfg) + run(cfg, logger)
   commands/<name>.py   每子命令一个模块：run(args)（加辅助函数）
+scripts/make_release.sh        客户发布包（HEAD 的 git archive）
+QUICKSTART.md / .zh-CN.md      面向客户的 10 步指南（EN / 中文）
 configs/docker/daemon.json     nvidia runtime + data-root 在 SSD
 configs/launch, configs/rviz   拷进雷达工作空间的文件
 vendor/LED, vendor/RMP220-SDK  固件 + 烧录工具（bossac）

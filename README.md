@@ -4,6 +4,7 @@ Factory setup helper for **NVIDIA Nova Carter / Nova Developer Kit** (Jetson Ori
 One command runs: base tools → ROS2 → firmware → lidar drivers → SSD format → 2D lidar IPs → `nova-orin-init` → Docker + bring-up image → self-test.
 
 > 中文说明：[README.zh-CN.md](README.zh-CN.md)
+> Standing in front of a robot? → [QUICKSTART.md](QUICKSTART.md) (10 steps, JetPack 5.1.2)
 
 ```bash
 # on the Jetson, as the nvidia user with sudo
@@ -15,7 +16,11 @@ python3 carterinit bringup                  # teleop / sensors
 python3 carterinit cleanup --all-downloads  # ship-clean ~/Downloads
 ```
 
+That is the JetPack 6 flow (`nova-orin-init`, unsupported). On the supported **JetPack 5.1.2** baseline use `ENABLE_NOVA_CARTER_INIT=true` instead of `ENABLE_NOVA_INIT=true RUN_TEST_AFTER_INSTALL=true` — see [QUICKSTART.md](QUICKSTART.md).
+
 The project targets the stock overseas network: no apt mirror swap, no proxy. The nova-init apt repo defaults to `NOVA_CDN=com`.
+
+Customer tarball: `scripts/make_release.sh` → `dist/Carterinit-<VERSION>.tar.gz` (git archive of HEAD incl. `vendor/` + `packages/`).
 
 ## Requirements
 
@@ -65,6 +70,7 @@ NOVA_DEVICE=devkit python3 carterinit setup --stage docker  # devkit variant
 | lidar-clone / lidar-build | `ENABLE_LIDAR` (+`ENABLE_HESAI_3D`) | off | Lidar SDK / ROS2 drivers |
 | ssd | `ENABLE_SSD_FORMAT` | off | GPT + ext4 on `/dev/nvme0n1` when it has no partitions (asks first; `-y` skips) |
 | rplidar | `ENABLE_RPLIDAR_IP` | off | Carter only: front lidar .2 / rear .3 |
+| carter-init | `ENABLE_NOVA_CARTER_INIT` | off | **JetPack 5.1.2 path**: `packages/nova-carter-init_1.1.0-1_arm64.deb`; refuses on L4T 36 |
 | nova-init | `ENABLE_NOVA_INIT` | off | `/etc/nova/manager_selection`, official NVIDIA apt repo, retried install, wallpaper script |
 | docker | `ENABLE_DOCKER` | off | docker.io, data-root → `/mnt/nova_ssd/docker`, pull the bring-up image |
 | tests | `RUN_TEST_AFTER_INSTALL` | off | Same as `test` |

@@ -25,7 +25,7 @@ If JetPack is not 5.1.2 and the user wants the supported path, reflash with `doc
 project → tools → ros2 → [led] → [chassis] → [lidar-clone] → [lidar-build] → ssd → rplidar → nova-init → docker → tests
 ```
 
-1. **Full run (JetPack 5.1.2, supported)**: `ENABLE_SSD_FORMAT=true ENABLE_RPLIDAR_IP=true ENABLE_DOCKER=true ./new.sh` then `python3 carterinit install-novainit --install` (legacy `nova-carter-init` 1.1.0 deb from `packages/`), reboot, `./test.sh`. Do **not** enable the `nova-init` stage on 5.1.2 — it installs `nova-orin-init`, which needs JetPack 6.
+1. **Full run (JetPack 5.1.2, supported)**: `ENABLE_SSD_FORMAT=true ENABLE_RPLIDAR_IP=true ENABLE_NOVA_CARTER_INIT=true ENABLE_DOCKER=true ./new.sh` (the `carter-init` stage installs the legacy `nova-carter-init` 1.1.0 deb from `packages/`; stand-alone form: `python3 carterinit install-novainit --install`), reboot, `./test.sh`. Do **not** enable the `nova-init` stage on 5.1.2 — it installs `nova-orin-init`, which needs JetPack 6.
    - JetPack 6.x users (unsupported, at their own risk): add `ENABLE_NOVA_INIT=true RUN_TEST_AFTER_INSTALL=true` to the `./new.sh` line instead of `install-novainit`.
    - Devkit: add `NOVA_DEVICE=devkit` (skips rplidar, pulls `nova_developer_kit_bringup`).
 2. **Reboot immediately after nova-init** (the CLI prints the hint). Wallpaper script runs on boot.

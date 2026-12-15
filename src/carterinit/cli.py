@@ -158,9 +158,9 @@ def cmd_setup(args):
             logger.log(f"=== Stage {name}: {stage.description}")
             stage.run(cfg, logger)
 
-        if "nova-init" in selected:
-            logger.log("nova-orin-init was installed: run `sudo reboot`, then "
-                       "`carterinit test` and `carterinit bringup`")
+        if "nova-init" in selected or "carter-init" in selected:
+            logger.log("Nova init package was installed: run `sudo reboot`, then "
+                        "`carterinit test` and `carterinit bringup`")
         logger.log("Carterinit setup completed")
     except (FileNotFoundError, RuntimeError, OSError) as exc:
         logger.log(f"ERROR: {exc}")
