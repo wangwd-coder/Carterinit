@@ -34,7 +34,8 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME}"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then VERSION="${{ github.event.inputs.tag }}"; fi
-          scripts/make_release.sh "$VERSION"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          bash -x scripts/make_release.sh "$VERSION"
 
       - name: Checksum + size
         run: |

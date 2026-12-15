@@ -16,9 +16,15 @@ fi
 mkdir -p dist
 git archive --format=tar --prefix="${NAME}/" HEAD | gzip -9 > "$OUT"
 
-# sanity: the archive must carry the entry point and the offline payload
+# sanity: the archive must carry the entry point and the offline payload.
+# List once (no `tar | grep -q` under pipefail: grep -q closes the pipe early
+# and tar dies with SIGPIPE, which fails the script on CI).
+LISTING="$(tar -tzf "$OUT")"
 for f in new.sh packages/nova-carter-init_1.1.0-1_arm64.deb vendor/rplidar_tools QUICKSTART.md; do
-  tar -tzf "$OUT" | grep -q "^${NAME}/${f}" || { echo "FAIL: $f missing from archive"; exit 1; }
+  if ! grep -q "^${NAME}/${f}" <<<"$LISTING"; then
+    echo "FAIL: $f missing from archive" >&2
+    exit 1
+  fi
 done
 
 echo "built $OUT ($(du -h "$OUT" | cut -f1))"
