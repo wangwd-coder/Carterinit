@@ -1,161 +1,73 @@
 # Carterinit
 
-Field setup helper for Nova Carter. This repository manages base packages, ROS2, lidar driver deployment, test scripts, and local offline resources. Full vehicle BSP setup such as HAWK/OWL cameras, Nova DTB overlays, PTP, and NVPPS should still be handled by NVIDIA `nova-orin-init` or by the legacy `nova-carter-init` package on compatible JetPack 5.x systems.
-
-## Layout
-
-```text
-.
-├── new.sh                    # One-command setup entrypoint
-├── test.sh                   # Compatibility wrapper for scripts/test.sh
-├── 2dview.sh                 # Compatibility wrapper for the 2D lidar view
-├── 3dview.sh                 # Compatibility wrapper for the 3D lidar view
-├── configs/
-│   ├── apt/                  # Optional apt sources.list
-│   ├── launch/               # Lidar launch files
-│   └── rviz/                 # RViz configs
-├── packages/                 # Offline deb/tar/zip packages
-├── scripts/                  # Script implementations
-├── vendor/                   # Third-party SDKs, firmware tools, and Clash
-└── docs/                     # Flashing and field notes
-```
-
-## One-Command Setup
-
-The default flow only runs low-risk setup steps:
+Nova Carter / Nova Developer Kit (Jetson Orin, Ubuntu 22.04) 出厂装机助手。
+一条命令完成：基础工具 → ROS2 → 固件 → 雷达驱动 → SSD 格式化 → 2D 雷达 IP → `nova-orin-init` → Docker + bring-up 镜像 → 自检。
 
 ```bash
-cd ~/Desktop/Carterinit
-chmod +x *.sh scripts/*.sh
-./new.sh
-```
-
-The default flow does this:
-
-```text
-Disable IPv6
-Sync the project to ~/Desktop/NV
-Install base tools
-Install ROS2 by Ubuntu release: Foxy on Ubuntu 20.04, Humble on Ubuntu 22.04
-Skip apt sources.list replacement
-Skip LED firmware flashing
-Skip chassis firmware update
-Skip lidar repository cloning and build
-Skip post-install tests
-```
-
-Log file:
-
-```bash
-/tmp/carterinit-install.log
-```
-
-## Common Switches
-
-Enable 2D lidar driver deployment:
-
-```bash
-ENABLE_LIDAR=true ./new.sh
-```
-
-Enable both 2D lidar and 3D Hesai ROS package deployment:
-
-```bash
-ENABLE_LIDAR=true ENABLE_HESAI_3D=true ./new.sh
-```
-
-Run tests after installation:
-
-```bash
+# 在 Jetson 上（nvidia 用户，sudo 权限）
+ENABLE_SSD_FORMAT=true ENABLE_RPLIDAR_IP=true ENABLE_NOVA_INIT=true ENABLE_DOCKER=true \
 RUN_TEST_AFTER_INSTALL=true ./new.sh
+sudo reboot
+./test.sh                      # nova_preflight_checker + 硬件检查
+python3 carterinit bringup     # 跑 teleop / sensors
+python3 carterinit cleanup --all-downloads   # 出厂清理 ~/Downloads
 ```
 
-Replace `/etc/apt/sources.list`. This is disabled by default and should only be enabled when needed:
+> 仓库面向海外网络：不换 apt 源、不走代理，nova-init 仓库默认 `NOVA_CDN=com`。
 
-```bash
-REPLACE_APT_SOURCES=true ./new.sh
+## 命令
+
+| 命令 | 说明 |
+|---|---|
+| `./new.sh` / `setup` | 按阶段执行装机；`--list-stages`、`--dry-run`、`--stage NAME`、`--skip NAME` |
+| `./test.sh` / `test` | ROS2 topic、Nova tests、`nova_preflight_checker`（失败时给出对应修复提示）、摄像头、手柄、网络 |
+| `bringup` | 拉起 bring-up 镜像：carter → `teleop.launch.py enable_3d_lidar:=False`，devkit → `sensors.launch.py`；`--with-3d-lidar` |
+| `rplidar` | 给前/后 2D 雷达配 192.168.1.2 / 192.168.1.3（交互拔插网线）；`--show` 仅探测，`--yes` 用 45 s 等待代替回车 |
+| `lidar-route` | 把 192.168.1.2/.3 的 /32 路由指到网卡（默认板载 `nvethernet` 口）；`--hesai-setup` 先跑 3D 雷达 setup |
+| `gamepad` | 蓝牙配对手柄（DualSense：长按 Create+PS 到蓝灯闪） |
+| `cleanup` | 清理 `~/Downloads`（`--downloads` 只删套件，`--all-downloads` 全清） |
+| `import-ros-key` / `install-novainit` / `view-2d` / `view-3d` | 原有命令 |
+
+## 阶段（`setup --list-stages`）
+
+| 阶段 | 环境变量 | 默认 | 内容 |
+|---|---|---|---|
+| project | `RUN_STAGE_PROJECT` | on | 同步工程到 `STAGING_DIR` |
+| tools | `RUN_INSTALL_TOOLS` | on | 编译工具 + parted/rsync/gnupg |
+| ros2 | `RUN_INSTALL_ROS2` | on | Ubuntu 版本匹配的 ROS2 |
+| led | `ENABLE_LED_FIRMWARE` | off | LED 板固件 |
+| chassis | `ENABLE_CHASSIS_FIRMWARE` | off | RMP220 底盘固件 |
+| lidar-clone / lidar-build | `ENABLE_LIDAR` (+`ENABLE_HESAI_3D`) | off | 雷达 SDK/ROS2 驱动 |
+| ssd | `ENABLE_SSD_FORMAT` | off | `/dev/nvme0n1` 无分区时 GPT + ext4（需确认，`-y` 跳过） |
+| rplidar | `ENABLE_RPLIDAR_IP` | off | 仅 carter；前雷达 .2 / 后雷达 .3 |
+| nova-init | `ENABLE_NOVA_INIT` | off | 写 `/etc/nova/manager_selection`，官方 apt 源，重试安装，壁纸脚本 |
+| docker | `ENABLE_DOCKER` | off | docker.io，data-root → `/mnt/nova_ssd/docker`，拉取 bring-up 镜像 |
+| tests | `RUN_TEST_AFTER_INSTALL` | off | 同 `test` |
+
+## 环境变量
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `NOVA_DEVICE` | `carter` | `carter` / `devkit` |
+| `NOVA_CDN` | `com` | `com`（isaac.download.nvidia.com）或 `cn` |
+| `NOVA_IMAGE_TAG` | `release_3.2-aarch64` | bring-up 镜像 tag |
+| `RETRIES` | `5` | nova-init / docker pull 重试次数 |
+| `ASSUME_YES` | 关 | 拔线提示改为 45 s 等待，格式化自动确认 |
+| `DESKTOP_DIR` / `STAGING_DIR` / `LOG_FILE` / `ROS2_VERSION` / `UBUNTU_CODENAME` | 原值 | 路径与版本覆盖 |
+
+## 目录
+
+```
+configs/docker/daemon.json      docker 配置（nvidia runtime，data-root 在 SSD）
+vendor/rplidar_tools/           set_rplidar_ip / show_112 / show_1213 源码 + CMakeLists
+src/carterinit/stages/          各阶段实现
+src/carterinit/commands/        子命令
 ```
 
-Flash LED firmware. This is disabled by default:
+## 装机后提示
 
-```bash
-ENABLE_LED_FIRMWARE=true ./new.sh
-```
-
-Update chassis firmware. This is disabled by default:
-
-```bash
-ENABLE_CHASSIS_FIRMWARE=true ./new.sh
-```
-
-## Tests
-
-```bash
-./test.sh
-```
-
-The test script tries to finish all checks even if one item fails. It checks:
-
-```text
-ROS2 topic list
-Nova preflight checker/run_nova_tests.sh
-/dev/video* and /dev/media*
-Argus camera
-media-ctl camera topology summary
-Network information
-```
-
-## Lidar Views
-
-2D lidar:
-
-```bash
-./2dview.sh
-```
-
-3D lidar:
-
-```bash
-./3dview.sh
-```
-
-The view scripts use these defaults:
-
-```text
-Ubuntu 20.04 automatically uses ROS2 Foxy
-Ubuntu 22.04 automatically uses ROS2 Humble
-DESKTOP_DIR=~/Desktop
-```
-
-Override when needed:
-
-```bash
-ROS2_VERSION=foxy DESKTOP_DIR=/home/nvidia/Desktop ./2dview.sh
-```
-
-## Nova Setup
-
-For JetPack 6.x, use NVIDIA's official package:
-
-```bash
-sudo apt install nova-orin-init
-```
-
-Select this profile during installation:
-
-```text
-nova-carter
-```
-
-The legacy package `nova-carter-init_1.1.0-1_arm64.deb` depends on JetPack 5.x and should not be installed on JetPack 6.2 by default. This repository's legacy package wrapper skips it unless explicitly enabled:
-
-```bash
-ENABLE_NOVA_CARTER_INIT=true ./install_novainit.sh
-```
-
-## Notes
-
-- `new.sh` no longer replaces system apt sources by default.
-- Lidar and chassis firmware actions are disabled by default to avoid unintended hardware changes.
-- The project is synced to `~/Desktop/NV` for consistent field paths.
-- HAWK/OWL camera issues involving `/dev/video*`, DTB overlays, and Argus are not solved by this repository alone. Check `nova-orin-init` or the camera driver package that matches the JetPack version.
+- `nova-init` 之后必须 `sudo reboot`；壁纸脚本已自动执行，若 preflight 仍报 wallpaper 错误重跑 `sudo bash /opt/nvidia/nova/wallpaper/setup.sh`。
+- 2D 雷达配置提示错过：`sudo /opt/nvidia/nova/rplidar/setup.sh` 或 `python3 carterinit rplidar`；陀螺仪：`sudo /opt/nvidia/nova/segway/reconfigure.sh`。
+- `test_phc2sys_offsets` 失败：等 PTP 锁定后重跑；`ptp_lock` 失败通常和 3D 雷达相关，走 `lidar-route --hesai-setup`。
+- 遥控时手柄无响应：bringup 读 `/dev/input/js0`，LED 板 USB 占用 js0 时拔掉 LED 板 USB 再重启。
+- devkit 相机报错：先换线再换相机。
