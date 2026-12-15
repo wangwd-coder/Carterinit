@@ -70,7 +70,21 @@ vendor/LED, vendor/RMP220-SDK   firmware + flashing tools
 vendor/rplidar_tools            set_rplidar_ip / show_112 / show_1213 sources + CMakeLists
 packages/                       offline debs / zips (JetPack 5 nova-carter-init, Hesai ROS2)
 docs/orin-flashing-guide        JetPack 5.1.2 flashing notes
+docs/kb/nova-carter/            knowledge base (hardware, network, software stack, troubleshooting)
 ```
+
+## AI agents
+
+Agents working on this repository should read [`AGENTS.md`](AGENTS.md) first (architecture rules, verification commands, known traps). Task playbooks live in [`.claude/skills/`](.claude/skills/):
+
+| Skill | Use for |
+|---|---|
+| `carterinit-stage` | adding or changing a setup stage / subcommand |
+| `nova-carter-setup` | running or resuming the robot setup end-to-end |
+| `nova-carter-troubleshoot` | LED, preflight, teleop, lidar, install errors |
+| `nova-carter-kb` | using and extending the knowledge base |
+
+Collected facts about the robot (hardware, network plan, software stack, JetPack compatibility, troubleshooting, sources) are in [`docs/kb/nova-carter/`](docs/kb/nova-carter/README.md).
 
 ## After install
 

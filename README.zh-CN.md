@@ -64,7 +64,21 @@ configs/docker/daemon.json      docker 配置（nvidia runtime，data-root 在 S
 vendor/rplidar_tools/           set_rplidar_ip / show_112 / show_1213 源码 + CMakeLists
 src/carterinit/stages/          各阶段实现
 src/carterinit/commands/        子命令
+docs/kb/nova-carter/            知识库（硬件、网络、软件栈、故障排查）
 ```
+
+## AI Agent
+
+Agent 改这个仓库前先读 [`AGENTS.md`](AGENTS.md)（架构规则、验证命令、已知坑）。任务手册在 [`.claude/skills/`](.claude/skills/)：
+
+| Skill | 用途 |
+|---|---|
+| `carterinit-stage` | 新增 / 修改阶段或子命令 |
+| `nova-carter-setup` | 从头或半成品跑完整装机 |
+| `nova-carter-troubleshoot` | LED、preflight、遥控、雷达、安装报错 |
+| `nova-carter-kb` | 使用与扩展知识库 |
+
+机器人事实（硬件、网络规划、软件栈、JetPack 兼容、故障排查、来源）收录在 [`docs/kb/nova-carter/`](docs/kb/nova-carter/README.md)。
 
 ## 装机后提示
 
