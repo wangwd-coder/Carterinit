@@ -65,6 +65,7 @@ vendor/rplidar_tools/           set_rplidar_ip / show_112 / show_1213 源码 + C
 src/carterinit/stages/          各阶段实现
 src/carterinit/commands/        子命令
 docs/kb/nova-carter/            知识库（硬件、网络、软件栈、故障排查）
+AGENTS.md / AGENTS.zh-CN.md    面向 AI Agent 的工程说明（EN / 中文）
 ```
 
 ## AI Agent

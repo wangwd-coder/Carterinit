@@ -71,6 +71,7 @@ vendor/rplidar_tools            set_rplidar_ip / show_112 / show_1213 sources + 
 packages/                       offline debs / zips (JetPack 5 nova-carter-init, Hesai ROS2)
 docs/orin-flashing-guide        JetPack 5.1.2 flashing notes
 docs/kb/nova-carter/            knowledge base (hardware, network, software stack, troubleshooting)
+AGENTS.md / AGENTS.zh-CN.md    engineering guide for AI agents (EN / 中文)
 ```
 
 ## AI agents

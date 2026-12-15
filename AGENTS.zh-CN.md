@@ -53,6 +53,8 @@ packages/                      离线 deb/zip（JetPack 5 时代 nova-carter-ini
 docs/orin-flashing-guide/      JetPack 5.1.2 刷机笔记
 docs/kb/nova-carter/           知识库（硬件、网络、软件、故障排查、来源）
 .claude/skills/                给 agent 的任务技能（见下）
+AGENTS.md / AGENTS.zh-CN.md    本指南，英文 + 中文（保持同步）
+CLAUDE.md                      Claude Code 指向本指南的入口
 ```
 
 ## 架构规则

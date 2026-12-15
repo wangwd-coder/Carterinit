@@ -53,6 +53,8 @@ packages/                      offline debs/zips (legacy JetPack 5 nova-carter-i
 docs/orin-flashing-guide/      JetPack 5.1.2 flashing notes
 docs/kb/nova-carter/           knowledge base (hardware, network, software, troubleshooting, sources)
 .claude/skills/                task skills for agents (see below)
+AGENTS.md / AGENTS.zh-CN.md    this guide, English + Chinese (keep in sync)
+CLAUDE.md                      Claude Code pointer to this guide
 ```
 
 ## Architecture rules
