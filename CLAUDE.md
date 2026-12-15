@@ -2,7 +2,7 @@
 
 # Claude Code notes
 
-- Follow `AGENTS.md` for architecture, rules and the verification commands.
+- Follow `AGENTS.md` ([中文版](AGENTS.zh-CN.md)) for architecture, rules and the verification commands.
 - Skills are in `.claude/skills/`; the Nova Carter knowledge base is in `docs/kb/nova-carter/`.
 - Never run setup stages, `bringup`, `rplidar` or `lidar-route` on the workstation — robot only. `--dry-run` is fine.
 - Never commit or push without an explicit request in the current conversation.

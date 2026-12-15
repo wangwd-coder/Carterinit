@@ -1,5 +1,7 @@
 # AGENTS.md — working guide for AI coding agents
 
+**English** | [简体中文](AGENTS.zh-CN.md)
+
 You are working on **Carterinit**, a factory-setup helper for NVIDIA **Nova Carter** / **Nova Orin Developer Kit** robots (Jetson AGX Orin, Ubuntu 22.04, ROS 2 Humble, Isaac ROS 3.x).
 Read this file first; it is the map. Domain facts (hardware, network plan, LED semantics, JetPack compatibility, troubleshooting) live in [`docs/kb/nova-carter/`](docs/kb/nova-carter/README.md) — consult it before guessing.
 
@@ -62,7 +64,7 @@ docs/kb/nova-carter/           knowledge base (hardware, network, software, trou
 5. **Destructive actions ask first** via `util.confirm(question, assume_yes=cfg.assume_yes)`; `-y`/`ASSUME_YES` turns prompts into fixed waits, never into silent yes.
 6. **Carter-only stages check the device** (`cfg.device == "carter"`) in `is_enabled`; devkit-only logic branches the same way.
 7. Stdlib only on the robot side. No pip dependencies at run time.
-8. English in code and `README.md`; Chinese in `README.zh-CN.md`. Keep both READMEs in sync when tables change.
+8. English in code and `README.md`; Chinese in `README.zh-CN.md`. Keep both READMEs — and both `AGENTS.md` / `AGENTS.zh-CN.md` — in sync when their content changes.
 9. Device paths / IPs / versions that are facts about the robot belong in the KB; only the values the code needs live as module constants (e.g. `stages/rplidar.py::DEST_FRONT = "192.168.1.2"`).
 
 ## Known traps (learned the hard way)

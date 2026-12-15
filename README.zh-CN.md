@@ -69,7 +69,7 @@ docs/kb/nova-carter/            知识库（硬件、网络、软件栈、故障
 
 ## AI Agent
 
-Agent 改这个仓库前先读 [`AGENTS.md`](AGENTS.md)（架构规则、验证命令、已知坑）。任务手册在 [`.claude/skills/`](.claude/skills/)：
+Agent 改这个仓库前先读 [`AGENTS.zh-CN.md`](AGENTS.zh-CN.md)（[English](AGENTS.md)；架构规则、验证命令、已知坑）。任务手册在 [`.claude/skills/`](.claude/skills/)：
 
 | Skill | 用途 |
 |---|---|

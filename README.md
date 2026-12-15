@@ -75,7 +75,7 @@ docs/kb/nova-carter/            knowledge base (hardware, network, software stac
 
 ## AI agents
 
-Agents working on this repository should read [`AGENTS.md`](AGENTS.md) first (architecture rules, verification commands, known traps). Task playbooks live in [`.claude/skills/`](.claude/skills/):
+Agents working on this repository should read [`AGENTS.md`](AGENTS.md) ([中文版](AGENTS.zh-CN.md)) first (architecture rules, verification commands, known traps). Task playbooks live in [`.claude/skills/`](.claude/skills/):
 
 | Skill | Use for |
 |---|---|
