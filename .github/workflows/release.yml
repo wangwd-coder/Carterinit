@@ -1,0 +1,66 @@
+name: Release
+
+# Push a tag like `v1.0.0` and GitHub builds the customer tarball and publishes it
+# under a Release of the same name. No secrets needed: GITHUB_TOKEN is built in.
+#
+#   git tag -a v1.0.0 -m "Nova Carter factory setup, JetPack 5.1.2"
+#   git -c http.proxy=http://127.0.0.1:7890 push origin v1.0.0
+#
+# Output: Carterinit-<tag>.tar.gz (git archive of the tag incl. vendor/ and packages/)
+# plus a SHA256SUMS file. Release notes are auto-generated from merged commits.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to (re)build the release for, e.g. v1.0.0
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Build tarball
+        run: |
+          VERSION="${GITHUB_REF_NAME}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then VERSION="${{ github.event.inputs.tag }}"; fi
+          scripts/make_release.sh "$VERSION"
+
+      - name: Checksum + size
+        run: |
+          cd dist
+          sha256sum Carterinit-*.tar.gz > SHA256SUMS
+          cat SHA256SUMS
+          du -h Carterinit-*.tar.gz
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: ${{ github.event.inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/Carterinit-*.tar.gz
+            dist/SHA256SUMS
+          body: |
+            Factory setup package for NVIDIA Nova Carter / Nova Orin Developer Kit on **JetPack 5.1.2**.
+
+            **On the robot:**
+            ```bash
+            tar xzf Carterinit-*.tar.gz && cd Carterinit-*
+            ENABLE_SSD_FORMAT=true ENABLE_RPLIDAR_IP=true ENABLE_NOVA_CARTER_INIT=true ENABLE_DOCKER=true ./new.sh
+            ```
+            Step-by-step guide: [QUICKSTART.md](https://github.com/wangwd-coder/Carterinit/blob/main/QUICKSTART.md) · [快速开始](https://github.com/wangwd-coder/Carterinit/blob/main/QUICKSTART.zh-CN.md)
+
+            Verify: `sha256sum -c SHA256SUMS`

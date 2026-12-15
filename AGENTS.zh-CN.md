@@ -49,6 +49,7 @@ src/carterinit/
   stages/<name>.py     每阶段一个模块：is_enabled(cfg) + run(cfg, logger)
   commands/<name>.py   每子命令一个模块：run(args)（加辅助函数）
 scripts/make_release.sh        客户发布包（HEAD 的 git archive）
+.github/workflows/release.yml  推 `v*` tag → 自动发 GitHub Release（tarball + SHA256SUMS，无需密钥）
 QUICKSTART.md / .zh-CN.md      面向客户的 10 步指南（EN / 中文）
 configs/docker/daemon.json     nvidia runtime + data-root 在 SSD
 configs/launch, configs/rviz   拷进雷达工作空间的文件

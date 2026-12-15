@@ -20,7 +20,7 @@ python3 carterinit cleanup --all-downloads   # 出厂清理 ~/Downloads
 
 > 仓库面向海外网络：不换 apt 源、不走代理，nova-init 仓库默认 `NOVA_CDN=com`。
 
-客户发布包：`scripts/make_release.sh` → `dist/Carterinit-<版本>.tar.gz`（HEAD 的 git archive，含 `vendor/` 和 `packages/`）。
+客户发布包：打 tag 即发布（`git tag -a v1.0.0 -m "..." && git push origin v1.0.0`）——[`.github/workflows/release.yml`](.github/workflows/release.yml) 自动构建 `Carterinit-<tag>.tar.gz` + `SHA256SUMS` 并发成 GitHub Release。本地构建同样的产物：`scripts/make_release.sh` → `dist/`。
 
 ## 环境要求
 

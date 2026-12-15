@@ -20,7 +20,7 @@ That is the JetPack 6 flow (`nova-orin-init`, unsupported). On the supported **J
 
 The project targets the stock overseas network: no apt mirror swap, no proxy. The nova-init apt repo defaults to `NOVA_CDN=com`.
 
-Customer tarball: `scripts/make_release.sh` → `dist/Carterinit-<VERSION>.tar.gz` (git archive of HEAD incl. `vendor/` + `packages/`).
+Customer tarball: push a tag (`git tag -a v1.0.0 -m "..." && git push origin v1.0.0`) — [`.github/workflows/release.yml`](.github/workflows/release.yml) builds `Carterinit-<tag>.tar.gz` + `SHA256SUMS` and publishes them as a GitHub Release. Local build of the same artefact: `scripts/make_release.sh` → `dist/`.
 
 ## Requirements
 

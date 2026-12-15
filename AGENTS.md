@@ -49,6 +49,7 @@ src/carterinit/
   stages/<name>.py     one module per stage: is_enabled(cfg) + run(cfg, logger)
   commands/<name>.py   one module per subcommand: run(args) (plus helper functions)
 scripts/make_release.sh        customer tarball (git archive of HEAD)
+.github/workflows/release.yml  tag `v*` → GitHub Release with the tarball + SHA256SUMS (no secrets)
 QUICKSTART.md / .zh-CN.md      customer-facing 10-step guide (EN / 中文)
 configs/docker/daemon.json     nvidia runtime + data-root on the SSD
 configs/launch, configs/rviz   files copied into the lidar workspaces
