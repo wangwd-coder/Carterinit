@@ -20,6 +20,20 @@
 - A red protective lidar cover must be removed after unboxing (2.5 mm hex driver), bolts re-installed. [S3]
 - Camera extrinsics: calibrated URDF at `/etc/nova/calibration/isaac_calibration.urdf`; nominals fallback `nova_carter.urdf.xacro` (devkit: `nova_developer_kit_macro.urdf.xacro`); `isaac_nominals.urdf` is recorded into `/tf_static` for calibration bags. [S14]
 
+## Sensor driver sources (where the drivers come from)
+
+| Sensor | Connection | Driver package | Upstream source | Used by Carterinit |
+|---|---|---|---|---|
+| Hesai XT-32 (3D lidar) | Ethernet on the sensor NIC, `192.168.1.201`; PTP over the same link | `hesai_ros_driver` (Hesai ROS2 driver, built on HesaiLidar SDK 2.0) | <https://github.com/HesaiTechnology/HesaiLidar_ROS_2.0> (release branch `branch2.6.x` for Humble; Isaac ROS docs reference this repo) · SDK <https://github.com/HesaiTechnology/HesaiLidar_General_SDK> · Hesai SDK/driver index <https://hesaitechnology.github.io/dev/> [S28][S29] | `lidar` stage clones the SDK + an offline zip in `packages/`; `lidar-route --hesai-setup` builds it into the 2D-Lidar workspace |
+| Slamtec RPLIDAR S2E (2D lidar ×2) | Ethernet, front `192.168.1.2` / rear `192.168.1.3` (factory both `192.168.11.2`) | `sllidar_node` (SLLidar ROS2 SDK 1.0.1 on SLLIDAR SDK 2.1.0) | <https://github.com/Slamtec/sllidar_ros2> · <https://github.com/Slamtec/rplidar_sdk> · product/factory-IP page <https://www.slamtec.com/en/Lidar/S2E> [S12][S13][S30] | `lidar` stage clones both repos; `rplidar` stage builds `vendor/rplidar_tools` to re-assign IPs |
+| Leopard Imaging Hawk stereo (LI-AR0234CS-STEREO-GMSL2-30, AR0234 CS global shutter 1920×1200, with IMU) | GMSL2 deserializer board → CSI (NVCSI/Argus) | `isaac_ros_hawk` (NVIDIA ROS2 driver for this exact camera; topic names `front_stereo_camera`, `left_stereo_camera`, `right_stereo_camera`) + kernel `.ko` from Leopard | <https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_nova> (packages `isaac_ros_hawk`, `isaac_ros_owl`) · docs <https://nvidia-isaac-ros.github.io/v/release-3.1/repositories_and_packages/isaac_ros_nova/isaac_ros_hawk/index.html> · Leopard JetPack 5 driver guide (R35.5.0, AGX Orin, max96712.ko) <https://leopardimaging.com/wp-content/uploads/2024/04/AR0234CS-GMSL2-STEREO-R35.5.0-AGX-ORIN_20240329_Driver_Guide.pdf> [S31][S32] | Installed by `nova-carter-init` (JetPack 5.1.2 path, `carter-init` stage); runs inside the `nova_carter_bringup` container |
+| Leopard Imaging Owl fisheye (`front_fisheye_camera`) | GMSL/CSI like the Hawks | `isaac_ros_owl` | same `isaac_ros_nova` repository [S31] | same |
+
+Notes:
+- On JetPack 5 the Hawk/Owl stack is the `isaac_ros_nova` drivers (Argus-based). The newer `isaac_ros_sipl_camera` (<https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_sipl_camera>) is the SIPL/NITROS driver validated on JetPack 7 — reference only, not the supported baseline here. [S33]
+- `vendor/rplidar_tools` is a vendored copy of Slamtec's IP-assignment utilities (`set_rplidar_ip`, `show_112`, `show_1213`); keep it as is — it is what performs the physical front/rear IP split.
+- Sensor NIC is the on-board NVIDIA ethernet (`eno1`, host `192.168.1.100`); the PCIe 10 GbE port is for the host network, not sensors. [S12]
+
 ## Wheelbase (Segway RMP220)
 
 - Differential drive with caster wheels; tow handle above the casters; red **E-Stop** below the tow handle — press to engage (cuts motor power, robot can still coast / roll on slopes), twist clockwise to release. [S3]
